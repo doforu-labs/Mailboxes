@@ -7,7 +7,6 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Outlet, useParams } from "react-router";
-import "./mailbox.css";
 import AiPanel from "~/components/AiPanel";
 import ComposeEmail from "~/components/ComposeEmail";
 import Header from "~/components/Header";

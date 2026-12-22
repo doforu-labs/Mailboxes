@@ -32,6 +32,8 @@ import { i18nextMiddleware, getLocale } from "~/middleware/i18next";
 import type { Route } from "./+types/root";
 import "./index.css";
 import "./components/dialogs.css";
+// Keep the inbox styled from its first frame, even on a cold route transition.
+import "./routes/mailbox.css";
 
 function makeQueryClient() {
 	return new QueryClient({
