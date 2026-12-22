@@ -231,8 +231,8 @@
 		overflow-wrap: anywhere;
 	}
 	.settings-credentials {
-		min-width: 0;
 		max-width: 680px;
+		margin-inline: auto;
 	}
 	.credentials-input {
 		border: 1px solid var(--desk-line);

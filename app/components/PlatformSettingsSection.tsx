@@ -173,13 +173,13 @@ export function PlatformSettingsSection() {
 	};
 
 	return (
-		<>
+		<div className="settings-credentials">
 			<SettingsHeading title={t("platform.credentialsSubtitle")} description={t("cloudflareIntro")}>
 				<Badge variant={isConfigured ? "success" : "warning"}>
 					{isLoading ? t("platform.loading") : isConfigured ? t("platform.configured") : t("platform.notConfigured")}
 				</Badge>
 			</SettingsHeading>
-			<fieldset className="settings-credentials space-y-5" disabled={isLoading || isVerifying || isSaving}>
+			<fieldset className="min-w-0 space-y-5" disabled={isLoading || isVerifying || isSaving}>
 				<div>
 					<label htmlFor="cf-Token" className="mb-1 block text-sm font-medium text-kumo-default">
 						{t("platform.apiTokenLabel")}
@@ -285,6 +285,6 @@ export function PlatformSettingsSection() {
 					</button>
 				</div>
 			</fieldset>
-		</>
+		</div>
 	);
 }
