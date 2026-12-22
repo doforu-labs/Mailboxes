@@ -321,19 +321,15 @@ export async function getEmail(
 ): Promise<EmailFull | null> {
 	const orm = drizzle(db, { schema });
 
-	const email = await orm
-		.select()
-		.from(schema.emails)
-		.where(and(eq(schema.emails.id, id), eq(schema.emails.mailbox_id, mailboxId)))
-		.get();
-
+	const [email, emailAttachments] = await Promise.all([
+		orm.select().from(schema.emails)
+			.where(and(eq(schema.emails.id, id), eq(schema.emails.mailbox_id, mailboxId)))
+			.get(),
+		orm.select().from(schema.attachments)
+			.where(and(eq(schema.attachments.email_id, id), eq(schema.attachments.mailbox_id, mailboxId)))
+			.all(),
+	]);
 	if (!email) return null;
-
-	const emailAttachments = await orm
-		.select()
-		.from(schema.attachments)
-		.where(eq(schema.attachments.email_id, id))
-		.all();
 
 	return {
 		...email,
@@ -658,11 +654,12 @@ export async function getThreadedEmails(
 		}));
 	}
 
-	// Non-draft folders: full threading logic
+	// Keep bodies and raw headers out of window sorts. Look up the full
+	// row only for the representative messages on the requested page.
 	const result = await db.prepare(
 		`WITH
 		folder_emails AS (
-			SELECT *,
+			SELECT id, date, thread_id,
 				COALESCE(thread_id, id) as raw_thread_id,
 				${NORMALIZED_SUBJECT_SQL} as normalized_subject
 			FROM emails
@@ -682,7 +679,7 @@ export async function getThreadedEmails(
 		),
 		all_emails_with_conversation AS (
 			SELECT
-				e.*,
+				e.date, e.folder_id, e.read, e.sender, e.sender_name,
 				COALESCE(tc.conversation_id, COALESCE(e.thread_id, e.id)) as conversation_id
 			FROM emails e
 			LEFT JOIN thread_to_conversation tc
@@ -723,6 +720,10 @@ export async function getThreadedEmails(
 			FROM folder_emails fe
 			LEFT JOIN thread_to_conversation tc
 				ON fe.raw_thread_id = tc.raw_thread_id
+		),
+		page_rows AS (
+			SELECT id, conversation_id, date FROM latest_in_folder
+			WHERE rn = 1 ORDER BY date DESC LIMIT ?3 OFFSET ?4
 		)
 		SELECT
 			lif.id, lif.subject, lif.sender, lif.sender_name, lif.recipient, lif.date,
@@ -736,13 +737,12 @@ export async function getThreadedEmails(
 				AND cs.thread_read_count > 0
 				THEN 1 ELSE 0 END as needs_reply,
 			CASE WHEN cs.has_draft > 0 THEN 1 ELSE 0 END as has_draft
-		FROM latest_in_folder lif
-		JOIN conversation_stats cs ON lif.conversation_id = cs.conversation_id
+		FROM page_rows p
+		JOIN emails lif ON lif.id = p.id AND lif.mailbox_id = ?1
+		JOIN conversation_stats cs ON p.conversation_id = cs.conversation_id
 		LEFT JOIN latest_message_per_conversation lmc
-			ON lmc.conversation_id = lif.conversation_id AND lmc.rn = 1
-		WHERE lif.rn = 1
-		ORDER BY lif.date DESC
-		LIMIT ?3 OFFSET ?4`,
+			ON lmc.conversation_id = p.conversation_id AND lmc.rn = 1
+		ORDER BY p.date DESC`,
 	).bind(mailboxId, folder, capLimit, offset).all() as any;
 
 	const rows = result.results || [];

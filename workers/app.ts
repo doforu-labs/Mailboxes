@@ -5,6 +5,8 @@
 // Modifications Copyright (c) 2026 Doforu, distributed under the AGPL-3.0-only (see LICENSE).
 
 import { Hono } from "hono";
+import { getCookie } from "hono/cookie";
+import { AUTH_COOKIE } from "./lib/auth";
 import { createRequestHandler, RouterContextProvider } from "react-router";
 import { app as apiApp, receiveEmail } from "./index";
 import { handleDemoScheduled } from "./demo/reset";
@@ -47,7 +49,7 @@ const app = new Hono<{ Bindings: Env }>();
 app.route("/", apiApp);
 
 // React Router catch-all: serves the SPA for all non-API routes
-app.all("*", (c) => {
+app.all("*", async (c) => {
 	// With middleware enabled the load context must be a `RouterContextProvider`.
 	// Route middleware (e.g. i18n) extends this same object for the request.
 	const context = new RouterContextProvider();
@@ -55,7 +57,19 @@ app.all("*", (c) => {
 		env: c.env,
 		ctx: c.executionCtx as ExecutionContext,
 	});
-	return requestHandler(c.req.raw, context);
+	const response = await requestHandler(c.req.raw, context);
+	// Start same-origin GETs alongside the JS bundle. Cookie presence is only
+	// a hint: the API still authenticates each request and AuthGate controls UI.
+	if (c.req.method === "GET" && response.headers.get("content-type")?.includes("text/html")) {
+		const preload = (path: string) =>
+			response.headers.append("Link", `<${path}>; rel=preload; as=fetch; crossorigin=anonymous`);
+		preload("/api/v1/auth/me");
+		if (c.req.path === "/" && getCookie(c, AUTH_COOKIE)) {
+			preload("/api/v1/mailboxes");
+			preload("/api/v1/domains");
+		}
+	}
+	return response;
 });
 
 // Export the Hono app as the default export with an email handler

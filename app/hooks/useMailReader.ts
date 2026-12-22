@@ -6,6 +6,7 @@ import type { Email } from "~/types";
 
 export interface ReaderNavigation {
 	back: () => void;
+	preview?: Email;
 	position: number;
 	total: number;
 	previous?: () => void;
@@ -103,6 +104,7 @@ export function useMailReader({
 
 	const navigation: ReaderNavigation = {
 		back,
+		preview: messages[index],
 		position,
 		total: count,
 		previous: !pending && position > 1 ? () => step(-1) : undefined,

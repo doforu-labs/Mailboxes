@@ -741,8 +741,10 @@ app.get("/api/v1/mailboxes/:mailboxId/emails", async (c: AppContext) => {
 	const mailboxId = c.var.mailboxId;
 
 	if (threaded && folder) {
-		const emails = await db.getThreadedEmails(dbClient, mailboxId, { folder, page, limit });
-		const totalCount = await db.countThreadedEmails(dbClient, mailboxId, folder);
+		const [emails, totalCount] = await Promise.all([
+			db.getThreadedEmails(dbClient, mailboxId, { folder, page, limit }),
+			db.countThreadedEmails(dbClient, mailboxId, folder),
+		]);
 		return c.json({ emails, totalCount });
 	}
 	const emails = await db.getEmails(dbClient, mailboxId, { folder, threadId: thread_id, page, limit, sortColumn, sortDirection });

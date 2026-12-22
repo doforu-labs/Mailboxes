@@ -17,46 +17,45 @@ interface EmailListResponse {
 
 // ---------- Queries ----------
 
+export const MAIL_PAGE_SIZE = 25;
+
+export function emailListOptions(mailboxId: string, params: Record<string, string>) {
+	const queryParams = params.folder ? { ...params, threaded: "true" } : params;
+	return {
+		queryKey: queryKeys.emails.list(mailboxId, queryParams),
+		queryFn: async ({ signal }: { signal: AbortSignal }): Promise<EmailListResponse> => {
+			const data = await api.listEmails(mailboxId, queryParams, { signal });
+			if (Array.isArray(data)) return { emails: data, totalCount: data.length };
+			return { emails: data?.emails ?? [], totalCount: data?.totalCount ?? 0 };
+		},
+	};
+}
+
 export function useEmails(
 	mailboxId: string | undefined,
 	params: Record<string, string>,
 	options?: { enabled?: boolean; refetchInterval?: number },
 ) {
-	const queryParams = params.folder
-		? { ...params, threaded: "true" }
-		: params;
-
-	return useQuery<EmailListResponse>({
-		queryKey: mailboxId
-			? queryKeys.emails.list(mailboxId, queryParams)
-			: ["emails", "_disabled"],
-		queryFn: async () => {
-			const data = await api.listEmails(mailboxId!, queryParams) as
-				| EmailListResponse
-				| Email[];
-			if (data && typeof data === "object" && "emails" in data) {
-				return {
-					emails: (data as EmailListResponse).emails ?? [],
-					totalCount: (data as EmailListResponse).totalCount ?? 0,
-				};
-			}
-			const arr = Array.isArray(data) ? data : [];
-			return { emails: arr, totalCount: arr.length };
-		},
+	return useQuery({
+		...emailListOptions(mailboxId ?? "", params),
 		enabled: !!mailboxId && (options?.enabled ?? true),
 		refetchInterval: options?.refetchInterval,
 	});
+}
+
+export function emailDetailOptions(mailboxId: string, emailId: string) {
+	return {
+		queryKey: queryKeys.emails.detail(mailboxId, emailId),
+		queryFn: ({ signal }: { signal: AbortSignal }) => api.getEmail(mailboxId, emailId, { signal }),
+	};
 }
 
 export function useEmail(
 	mailboxId: string | undefined,
 	emailId: string | undefined,
 ) {
-	return useQuery<Email>({
-		queryKey: mailboxId && emailId
-			? queryKeys.emails.detail(mailboxId, emailId)
-			: ["emails", "_disabled_detail"],
-		queryFn: () => api.getEmail(mailboxId!, emailId!) as Promise<Email>,
+	return useQuery({
+		...emailDetailOptions(mailboxId ?? "", emailId ?? ""),
 		enabled: !!mailboxId && !!emailId,
 	});
 }

@@ -9,7 +9,7 @@ import { Save, Send, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import { useComposeForm } from "~/hooks/useComposeForm";
-import RichTextEditor from "./RichTextEditor";
+import RichTextEditor from "./LazyRichTextEditor";
 
 export default function ComposePanel({ onSent }: { onSent?: () => void }) {
 	const { t } = useTranslation("compose");

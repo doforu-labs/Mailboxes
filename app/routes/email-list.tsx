@@ -27,14 +27,15 @@ import type { Locale } from "shared/i18n/types";
 import { formatParticipantLabel } from "shared/participants";
 import { formatListDate } from "shared/dates";
 import MailboxView from "~/components/MailboxSplitView";
+import { useQueryClient } from "@tanstack/react-query";
+import { useIntentPrefetch } from "~/hooks/useIntentPrefetch";
 import { useMailReader } from "~/hooks/useMailReader";
 import { getSnippetText } from "~/lib/utils";
-import { useDeleteEmail, useMoveEmail, useEmails, useMarkThreadRead, useUpdateEmail } from "~/queries/emails";
+import { emailDetailOptions, MAIL_PAGE_SIZE as PAGE_SIZE, useDeleteEmail, useMoveEmail, useEmails, useMarkThreadRead, useUpdateEmail } from "~/queries/emails";
 import { useFolders } from "~/queries/folders";
 import { useUIStore } from "~/hooks/useUIStore";
 import type { Email } from "~/types";
 
-const PAGE_SIZE = 25;
 const REFRESH_INTERVAL_MS = 30_000;
 
 const FOLDER_EMPTY_STATES: Record<
@@ -135,6 +136,10 @@ export default function EmailListRoute() {
 	}>();
 	const { closePanel, startCompose } = useUIStore();
 	const [page, setPage] = useState(1);
+	const client = useQueryClient();
+	const intent = useIntentPrefetch((id: string) =>
+		client.prefetchQuery({ ...emailDetailOptions(mailboxId!, id), retry: false }),
+	);
 	const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
 	const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
@@ -284,6 +289,7 @@ export default function EmailListRoute() {
 									key={email.id}
 									role="button"
 									tabIndex={0}
+									{...(mailboxId && !selectedEmailId && !isComposing ? intent(email.id) : {})}
 									onClick={() => openEmail(email)}
 									onKeyDown={(e) => {
 										if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {

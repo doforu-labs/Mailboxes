@@ -20,36 +20,42 @@ interface SingleMessageViewProps {
 	onPreviewImage: (url: string, filename: string) => void;
 }
 
+export function MessageMetadata({ email }: { email: Email }) {
+	const { i18n } = useTranslation("mailPanel");
+	// Follow the active UI language so the detail header matches the list.
+	const locale = isLocale(i18n.language) ? i18n.language : "en";
+	return (
+		<div className="mb-4">
+			<div className="mail-message-meta flex items-center justify-between gap-3">
+				<div className="flex items-center gap-2.5 min-w-0">
+					<SenderAvatar label={formatSenderFull(email.sender_name, email.sender)} />
+					<div className="min-w-0">
+						<div className="text-sm font-medium text-kumo-default truncate">
+							{formatSenderFull(email.sender_name, email.sender)}
+						</div>
+						<MessageAddressLines
+							senderName={email.sender_name}
+							sender={email.sender}
+							recipient={email.recipient}
+						/>
+					</div>
+				</div>
+				<span className="text-xs text-kumo-subtle shrink-0">
+					{formatDetailDate(email.date, locale)}
+				</span>
+			</div>
+		</div>
+	);
+}
+
 export default function SingleMessageView({
 	email,
 	mailboxId,
 	onPreviewImage,
 }: SingleMessageViewProps) {
-	const { i18n } = useTranslation("mailPanel");
-	// Follow the active UI language so the detail header matches the list.
-	const locale = isLocale(i18n.language) ? i18n.language : "en";
 	return (
 		<div className="px-4 py-4 md:px-6">
-			<div className="mb-4">
-				<div className="mail-message-meta flex items-center justify-between gap-3">
-					<div className="flex items-center gap-2.5 min-w-0">
-						<SenderAvatar label={formatSenderFull(email.sender_name, email.sender)} />
-						<div className="min-w-0">
-							<div className="text-sm font-medium text-kumo-default truncate">
-								{formatSenderFull(email.sender_name, email.sender)}
-							</div>
-							<MessageAddressLines
-								senderName={email.sender_name}
-								sender={email.sender}
-								recipient={email.recipient}
-							/>
-						</div>
-					</div>
-					<span className="text-xs text-kumo-subtle shrink-0">
-						{formatDetailDate(email.date, locale)}
-					</span>
-				</div>
-			</div>
+			<MessageMetadata email={email} />
 
 			<div className="mail-body">
 				{email.body && (

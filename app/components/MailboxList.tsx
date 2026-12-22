@@ -4,6 +4,10 @@ import { DropdownMenu, useKumoToastManager } from "@cloudflare/kumo";
 import { ArrowDown, ArrowUp, Copy, Ellipsis, Settings, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { useIntentPrefetch } from "~/hooks/useIntentPrefetch";
+import { emailListOptions, MAIL_PAGE_SIZE } from "~/queries/emails";
+import { Folders } from "shared/folders";
 import { formatListDate } from "shared/dates";
 import { formatSenderFull } from "shared/participants";
 import type { Locale } from "shared/i18n/types";
@@ -23,6 +27,12 @@ interface ListProps {
 export default function MailboxList({ items, sort, changeSort, onDelete }: ListProps) {
 	const { t, i18n } = useTranslation("dashboard");
 	const toast = useKumoToastManager();
+	const client = useQueryClient();
+	const warmInbox = (id: string) => client.prefetchQuery({
+		...emailListOptions(id, { folder: Folders.INBOX, page: "1", limit: String(MAIL_PAGE_SIZE) }),
+		retry: false,
+	});
+	const intent = useIntentPrefetch(warmInbox);
 	const Arrow = sort.descending ? ArrowDown : ArrowUp;
 	function sortButton(key: SortKey) {
 		return (
@@ -57,7 +67,7 @@ export default function MailboxList({ items, sort, changeSort, onDelete }: ListP
 				{sortButton("time")}
 			</div>
 			<ul>
-				{items.map((box) => {
+				{items.map((box, index) => {
 					const path = `/mailbox/${box.id}`;
 					const name = box.name?.trim();
 					const showAddress = name && name.toLowerCase() !== box.email.toLowerCase();
@@ -65,7 +75,18 @@ export default function MailboxList({ items, sort, changeSort, onDelete }: ListP
 					const count = box.unread_count ?? 0;
 					return (
 						<li key={box.id} className="desk-row">
-							<Link to={path + "/emails/inbox"} className="desk-columns desk-entry">
+							<Link
+								to={path + "/emails/inbox"}
+								className="desk-columns desk-entry"
+								prefetch={index === 0 ? "render" : "intent"}
+								{...intent(box.id)}
+								onClick={(event) => {
+									// Start fetching in parallel with loading the route, even on touch.
+									if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+										void warmInbox(box.id);
+									}
+								}}
+							>
 								<span className="desk-who">
 									<MailboxIcon email={box.email} />
 									<span className="min-w-0" title={box.email}>

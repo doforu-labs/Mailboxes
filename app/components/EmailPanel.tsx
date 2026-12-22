@@ -12,7 +12,7 @@ import { Folders } from "shared/folders";
 import EmailPanelDialogs from "~/components/email-panel/EmailPanelDialogs";
 import EmailPanelHeader from "~/components/email-panel/EmailPanelHeader";
 import EmailPanelToolbar from "~/components/email-panel/EmailPanelToolbar";
-import SingleMessageView from "~/components/email-panel/SingleMessageView";
+import SingleMessageView, { MessageMetadata } from "~/components/email-panel/SingleMessageView";
 import ThreadMessage from "~/components/email-panel/ThreadMessage";
 import { replyRecipients } from "~/lib/reply-recipients";
 import { splitEmailList, toEmailListValue } from "~/lib/utils";
@@ -27,12 +27,15 @@ import { useUIStore } from "~/hooks/useUIStore";
 import { isLocale } from "shared/i18n/config";
 import type { Email, Folder, Mailbox } from "~/types";
 
-function EmailPanelSkeleton() {
+function EmailPanelSkeleton({ preview }: { preview?: Email }) {
 	return (
-		<div className="animate-pulse p-5 space-y-4">
-			<div className="h-5 w-2/3 rounded bg-kumo-fill" />
-			<div className="flex items-center gap-3"><div className="w-10 h-10 rounded-full bg-kumo-fill" /><div className="space-y-2 flex-1"><div className="h-3 w-40 rounded bg-kumo-fill" /><div className="h-2.5 w-24 rounded bg-kumo-fill" /></div></div>
-			<div className="space-y-2 pt-4"><div className="h-2.5 w-full rounded bg-kumo-fill" /><div className="h-2.5 w-5/6 rounded bg-kumo-fill" /><div className="h-2.5 w-4/6 rounded bg-kumo-fill" /><div className="h-2.5 w-3/4 rounded bg-kumo-fill" /></div>
+		<div className="px-4 py-4 md:px-6" aria-busy="true">
+			{preview ? <MessageMetadata email={preview} /> : <div className="h-12 mb-4 rounded bg-kumo-fill" />}
+			<div className="mail-body animate-pulse space-y-2 pt-4">
+				<div className="h-2.5 w-full rounded bg-kumo-fill" />
+				<div className="h-2.5 w-5/6 rounded bg-kumo-fill" />
+				<div className="h-2.5 w-4/6 rounded bg-kumo-fill" />
+			</div>
 		</div>
 	);
 }
@@ -91,12 +94,18 @@ export default function EmailPanel({ emailId, navigation }: { emailId: string; n
 		f.id !== activeFolder && f.id !== Folders.DRAFT && f.id !== Folders.SENT && f.id !== Folders.TRASH
 	);
 
+	const preview = navigation.preview?.id === emailId ? navigation.preview : undefined;
 	if (!email) return (
-		<div>
+		<div className="flex flex-col h-full overflow-y-auto">
 			{!isComposing && <div className="mail-toolbar flex items-center">
-				<button type="button" onClick={navigation.back} aria-label={t("editor:backToList")}><ArrowLeft size={19} /></button>
+				<button type="button" className="mail-back justify-center" onClick={navigation.back} aria-label={t("editor:backToList")}><ArrowLeft size={19} /></button>
 			</div>}
-			{isError ? <p role="alert" className="p-6 text-kumo-subtle">{t("editor:loadFailed")}</p> : <EmailPanelSkeleton />}
+			{preview && !isError && <EmailPanelHeader
+				subject={preview.subject || t("dashboard:noSubject")}
+				messageCount={preview.thread_count ?? 1}
+				showThreadCount={(preview.thread_count ?? 1) > 1}
+			/>}
+			{isError ? <p role="alert" className="p-6 text-kumo-subtle">{t("editor:loadFailed")}</p> : <EmailPanelSkeleton preview={preview} />}
 		</div>
 	);
 

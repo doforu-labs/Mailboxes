@@ -53,7 +53,9 @@ export default function HomeRoute() {
 	const [isLoggingOut, setIsLoggingOut] = useState(false);
 	const isCreating = createMailbox.isPending || setCatchAll.isPending;
 	const isDeleting = deleteMailbox.isPending;
-	const loading = boxesQuery.isPending || domainsQuery.isPending;
+	// Only the empty state and domain-dependent actions need the domain result.
+	const loading = boxesQuery.isPending || (!mailboxes.length && domainsQuery.isPending);
+	const canDelete = !isDemo && domainsQuery.isSuccess;
 	const active = domains.find((d) => d.name === filter);
 	const counts = new Map<string, number>();
 	for (const box of mailboxes) {
@@ -145,7 +147,7 @@ export default function HomeRoute() {
 		}
 	}
 	async function handleDelete() {
-		if (!mailboxToDelete || isDeleting || catchDomain || domainsQuery.isError) return;
+		if (!mailboxToDelete || isDeleting || catchDomain || !canDelete) return;
 		try {
 			await deleteMailbox.mutateAsync(mailboxToDelete.id);
 			toastManager.add({ title: t("mailboxDeleted") });
@@ -307,7 +309,7 @@ export default function HomeRoute() {
 										items={visible}
 										sort={sort}
 										changeSort={changeSort}
-										onDelete={isDemo || domainsQuery.isError ? undefined : setMailboxToDelete}
+										onDelete={canDelete ? setMailboxToDelete : undefined}
 									/>
 								) : (
 									!error && (
@@ -464,7 +466,7 @@ export default function HomeRoute() {
 						<Button
 							variant="destructive"
 							size="sm"
-							disabled={!!catchDomain || domainsQuery.isError}
+							disabled={!!catchDomain || !canDelete}
 							loading={isDeleting}
 							onClick={handleDelete}
 						>
