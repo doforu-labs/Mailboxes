@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 Doforu. AGPL-3.0-only. */
-:where(.mailbox-desk, .mailroom) {
+:where(.mailbox-desk, .mailroom, .settings-shell) {
 	--desk-soft: light-dark(#706e76, #bab7bf);
 	--desk-line: light-dark(#efedf0, #363438);
 	--desk-surface: light-dark(#f7f6f4, #232126);

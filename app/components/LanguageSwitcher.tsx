@@ -37,7 +37,7 @@ function setLocaleCookie(locale: Locale) {
 	document.cookie = `${LOCALE_COOKIE}=${encodeURIComponent(locale)};path=/;max-age=31536000;samesite=lax`;
 }
 
-export default function LanguageSwitcher() {
+export default function LanguageSwitcher({ full = false }: { full?: boolean }) {
 	const { t, i18n } = useTranslation("layout");
 	const current = (i18n.resolvedLanguage ?? i18n.language ?? "en").split(
 		"-",
@@ -53,7 +53,10 @@ export default function LanguageSwitcher() {
 		<div
 			role="group"
 			aria-label={t("languageAria")}
-			className="flex items-center rounded-md border border-kumo-line overflow-hidden shrink-0"
+			className={full
+				? "inline-flex shrink-0 gap-1 rounded-full bg-kumo-fill p-1"
+				: "flex items-center rounded-md border border-kumo-line overflow-hidden shrink-0"
+			}
 		>
 			{SUPPORTED_LOCALES.map((locale) => {
 				const active = locale === current;
@@ -65,16 +68,34 @@ export default function LanguageSwitcher() {
 						aria-pressed={active}
 						aria-label={LOCALE_NAMES[locale]}
 						title={LOCALE_NAMES[locale]}
-						className={`px-2 py-1 text-xs transition-colors ${
+						lang={locale}
+						className={full ? `rounded-full px-4 py-2 text-sm font-medium transition-colors ${active
+							? "bg-[#ffdb60] text-[#26242b]"
+							: "text-kumo-subtle hover:text-kumo-default"
+						}` : `px-2 py-1 text-xs transition-colors ${
 							active
 								? "bg-kumo-tint text-kumo-default"
 								: "text-kumo-subtle hover:text-kumo-default hover:bg-kumo-tint"
 						}`}
 					>
-						{LOCALE_LABELS[locale]}
+						{full ? LOCALE_NAMES[locale] : LOCALE_LABELS[locale]}
 					</button>
 				);
 			})}
+		</div>
+	);
+}
+
+// This preference belongs to the browser, independently of any mailbox form.
+export function LanguagePreference() {
+	const { t } = useTranslation("settings");
+	return (
+		<div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-kumo-line pb-5">
+			<div>
+				<div className="text-sm font-semibold text-kumo-default">{t("languageLabel")}</div>
+				<p className="mt-1 text-xs text-kumo-subtle">{t("languageHint")}</p>
+			</div>
+			<LanguageSwitcher full />
 		</div>
 	);
 }

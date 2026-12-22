@@ -4,6 +4,7 @@
 //     https://opensource.org/licenses/Apache-2.0
 // Modifications Copyright (c) 2026 Doforu, distributed under the AGPL-3.0-only (see LICENSE).
 
+import { SettingsShell } from "~/components/SettingsShell";
 import {
 	Badge,
 	Button,
@@ -101,10 +102,10 @@ function DnsRecordRow({
 	const displayNameFull = record.name;
 
 	return (
-		<div className="rounded-lg border border-kumo-line bg-kumo-recessed p-4">
-			<div className="flex items-start justify-between gap-4 mb-3">
+		<div className="settings-help">
+			<div className="flex flex-wrap items-center justify-between gap-2 mb-3">
 				<div className="flex items-center gap-2">
-					<span className="inline-flex items-center rounded-md bg-kumo-fill px-2 py-0.5 text-xs font-semibold text-kumo-default">
+					<span className="inline-flex shrink-0 whitespace-nowrap items-center rounded-md bg-kumo-fill px-2 py-0.5 text-xs font-semibold text-kumo-default">
 						{record.type}
 					</span>
 					<code className="text-sm font-mono text-kumo-default break-all">
@@ -214,7 +215,7 @@ export default function DomainDetailsRoute() {
 	const qc = useQueryClient();
 	const toastManager = useKumoToastManager();
 
-	const { data: domains = [], isFetched: domainsFetched } = useDomains();
+	const { data: domains = [], isFetched: domainsFetched, isError, refetch } = useDomains();
 	const { data: mailboxes = [] } = useMailboxes();
 
 	const deleteDomain = useDeleteDomain();
@@ -360,40 +361,26 @@ export default function DomainDetailsRoute() {
 
 	// ── Loading / Not Found ─────────────────────────────────────
 
-	if (!domainsFetched) {
+	if (!domainsFetched || !domain) {
 		return (
-			<div className="min-h-screen bg-kumo-recessed flex items-center justify-center">
-				<div className="flex items-center justify-center"><Loader size="lg" /></div>
-			</div>
-		);
-	}
-
-	if (!domain) {
-		return (
-			<div className="min-h-screen bg-kumo-recessed">
-				<div className="mx-auto max-w-2xl px-4 py-8 md:px-6 md:py-16">
-					<div className="mb-6">
-						<RouterLink
-							to="/settings"
-							className="inline-flex items-center gap-1.5 text-sm text-kumo-accent hover:text-kumo-accent/80 transition-colors"
-						>
-							<ArrowLeft size={14} />
-							{t("backToMailboxes")}
-						</RouterLink>
-					</div>
-					<div className="rounded-xl border border-kumo-line bg-kumo-base py-16 px-6 text-center">
-						<h2 className="text-lg font-semibold text-kumo-default mb-2">
-							{t("domainNotFoundTitle")}
-						</h2>
-						<p className="text-sm text-kumo-subtle mb-5">
-							{t("domainNotFoundDescription")}
-						</p>
-						<Button variant="primary" onClick={() => navigate("/settings")}>
-							{t("backToMailboxes")}
-						</Button>
-					</div>
+			<SettingsShell section="domains">
+				<div className="settings-empty">
+					{!domainsFetched ? <Loader size="lg" /> : isError ? (
+						<>
+							<p role="alert">{t("dashboard:domainFailed")}</p>
+							<button className="underline" onClick={() => void refetch()}>{t("common:retry")}</button>
+						</>
+					) : (
+						<>
+							<h1 className="text-lg font-semibold">{t("domainNotFoundTitle")}</h1>
+							<p>{t("domainNotFoundDescription")}</p>
+							<RouterLink className="settings-primary" to="/settings#domains">
+								{t("settings:backToDomains")}
+							</RouterLink>
+						</>
+					)}
 				</div>
-			</div>
+			</SettingsShell>
 		);
 	}
 
@@ -403,23 +390,23 @@ export default function DomainDetailsRoute() {
 		: null;
 
 	return (
-		<div className="min-h-screen bg-kumo-recessed">
-			<div className="mx-auto max-w-2xl px-4 py-8 md:px-6 md:py-16">
+		<SettingsShell section="domains">
+			<div className="domain-detail">
 				{/* ── Header ──────────────────────────────────────── */}
 				<div className="mb-8">
 					<div className="mb-3">
 						<RouterLink
-							to="/settings"
-							className="inline-flex items-center gap-1.5 text-sm text-kumo-accent hover:text-kumo-accent/80 transition-colors"
+							to="/settings#domains"
+							className="settings-return"
 						>
-							<ArrowLeft size={14} />
-							{t("backToMailboxes")}
+							<ArrowLeft size={15} />
+							{t("settings:backToDomains")}
 						</RouterLink>
 					</div>
 					<h1 className="text-2xl font-bold text-kumo-default mb-1">
 						{domain.name}
 					</h1>
-					<div className="flex items-center gap-3">
+					<div className="flex flex-wrap items-center gap-3">
 						<DomainFullStatus domain={domain} />
 						<span className="text-xs text-kumo-subtle">
 							{t("created", {
@@ -465,8 +452,8 @@ export default function DomainDetailsRoute() {
 					</p>
 
 					{domain.resend_api_key && !isEditingApiKey ? (
-						<div className="flex items-center gap-2">
-							<code className="flex-1 text-sm font-mono text-kumo-default bg-kumo-fill rounded px-3 py-2 break-all">
+						<div className="flex flex-wrap items-center justify-end gap-2">
+							<code className="grow basis-64 text-sm font-mono text-kumo-default bg-kumo-fill rounded px-3 py-2 break-all">
 								{showApiKey
 									? domain.resend_api_key
 									: maskedKey}
@@ -577,7 +564,7 @@ export default function DomainDetailsRoute() {
 								</div>
 							)}
 
-							<div className="flex items-center gap-2 justify-end">
+							<div className="flex flex-wrap items-center gap-2 justify-end">
 								<Button
 									variant="secondary"
 									size="sm"
@@ -636,7 +623,7 @@ export default function DomainDetailsRoute() {
 
 				{/* ── Catch-All Mailbox ─────────────────────────── */}
 				<div className="mb-6 rounded-xl border border-kumo-line bg-kumo-base p-5">
-					<div className="flex items-center justify-between">
+					<div className="flex flex-wrap items-center justify-between gap-3">
 						<div>
 							<h2 className="text-base font-semibold text-kumo-default mb-1">
 								{t("catchAllTitle")}
@@ -708,7 +695,6 @@ export default function DomainDetailsRoute() {
 				onDelete={handleDelete}
 				isDeleting={isDeleting}
 			/>
-
-		</div>
+		</SettingsShell>
 	);
 }

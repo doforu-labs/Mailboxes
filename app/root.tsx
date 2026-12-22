@@ -97,23 +97,10 @@ export function loader({ context }: Route.LoaderArgs) {
 	};
 }
 
-/**
- * [language-switcher-placement] Floating language switcher for routes without a
- * language picker in the dashboard or mailbox sidebar.
- *
- * Rendered as a sibling of `AuthGate` *inside* `<Toasty>` so it
- *   - is part of the SSR document (visible to `curl`), rather than appearing
- *     only after the client-side auth probe resolves, and
- *   - stays visible on `/login` + `/setup`, and through the AuthGate loading
- *     splash, which are exactly the pre-auth pages that had no control before.
- *
- * `useLocation()` is safe here: `App` is the root route component and always
- * renders inside the router context.
- */
+// Before sign-in there is no settings page to open.
 function FloatingLanguageSwitcher() {
-	const location = useLocation();
-	// The dashboard and mailbox sidebars have their own switchers.
-	if (location.pathname === "/" || location.pathname.startsWith("/mailbox/")) return null;
+	const { pathname } = useLocation();
+	if (pathname !== "/login" && pathname !== "/setup") return null;
 	return (
 		<div className="fixed top-3 right-3 z-40">
 			<LanguageSwitcher />

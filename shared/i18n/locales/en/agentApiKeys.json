@@ -1,7 +1,7 @@
 {
 	"title": "Agent API Keys",
 	"description": "Global keys for external LLM / MCP clients. Point them at /mcp or /tools and send Authorization: Bearer <key>.",
-	"expandedDescription": "These keys are not scoped to a mailbox: any client presenting one over Authorization: Bearer <key> can call the agent tools exposed at /mcp and /tools. Keep them secret — anyone holding a key acts as this account.",
+	"expandedDescription": "Connect via /mcp or /tools. Restrict each key to selected mailboxes. Read-only keys cannot change mail. Full access permits sending and deleting messages.",
 	"badgeCount": "{{count}} active",
 	"empty": "No agent API keys yet. Create one to connect an external LLM or MCP client.",
 	"loading": "Loading…",

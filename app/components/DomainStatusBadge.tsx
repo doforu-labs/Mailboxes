@@ -116,9 +116,9 @@ export function DomainFullStatus({ domain }: { domain: Domain }) {
 	const { badge, subtitle } = getDomainStatus(domain, t);
 
 	return (
-		<span className="inline-flex min-w-0 items-center gap-1.5">
-			<Badge variant={badge.variant}>{badge.label}</Badge>
-			<span className="truncate text-[11px] text-kumo-subtle" title={subtitle}>{subtitle}</span>
+		<span className="domain-status">
+			<span className="domain-state" data-tone={badge.variant}>{badge.label}</span>
+			<span>{subtitle}</span>
 		</span>
 	);
 }

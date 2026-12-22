@@ -138,18 +138,15 @@
 		color: var(--desk-soft);
 		font-size: 12px;
 	}
-	& footer {
-		margin-top: auto;
-		padding-top: 24px;
-	}
 	.desk-tools {
-		margin-top: 6px;
+		margin-top: auto;
 		border-top: 1px solid var(--desk-line);
-		padding: 12px 3px 0;
+		padding-top: 12px;
 		color: var(--desk-soft);
-		gap: 4px;
 	}
-	.desk-tools > a,
+	.desk-tools > button {
+		flex: none;
+	}
 	.desk-tools > button,
 	.desk-more,
 	.desk-mobile {

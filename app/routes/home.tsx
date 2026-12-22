@@ -14,7 +14,6 @@ import { translate } from "shared/i18n/translate";
 import { useCreateMailbox, useDeleteMailbox, useMailboxes } from "~/queries/mailboxes";
 import { useDomains, useSetCatchAll } from "~/queries/domains";
 import api, { ApiError } from "~/services/api";
-import LanguageSwitcher from "~/components/LanguageSwitcher";
 import MailboxList, { type SortOrder, type SortKey } from "~/components/MailboxList";
 import type { Mailbox } from "~/types";
 import "./home.css";
@@ -197,25 +196,19 @@ export default function HomeRoute() {
 					</button>
 				))}
 			</nav>
-			<footer>
-				<RouterLink className="desk-nav-link" to="/settings#domains">
-					<Globe size={17} />
-					{t("manageDomains")}
+			<footer className="desk-tools">
+				<RouterLink className="desk-nav-link" to="/settings">
+					<Settings size={18} />
+					{t("settingsAria")}
 				</RouterLink>
-				<div className="desk-tools">
-					<RouterLink to="/settings" title={t("settingsAria")} aria-label={t("settingsAria")}>
-						<Settings size={18} />
-					</RouterLink>
-					<LanguageSwitcher />
-					<button
-						onClick={handleLogout}
-						disabled={isLoggingOut}
-						title={t("signOutTitle")}
-						aria-label={t("signOutAria")}
-					>
-						<LogOut size={17} />
-					</button>
-				</div>
+				<button
+					onClick={handleLogout}
+					disabled={isLoggingOut}
+					title={t("signOutTitle")}
+					aria-label={t("signOutAria")}
+				>
+					<LogOut size={17} />
+				</button>
 			</footer>
 		</>
 	);

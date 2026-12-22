@@ -133,21 +133,6 @@
 	.mail-ai button {
 		border-radius: 50%;
 	}
-	.mail-language [role="group"] {
-		border-radius: 999px;
-		background: var(--desk-surface);
-		padding: 3px;
-		gap: 2px;
-		border: none;
-	}
-	.mail-language [aria-pressed] {
-		padding: 6px 12px;
-		border-radius: 999px;
-	}
-	.mail-language [aria-pressed="true"] {
-		background: var(--color-kumo-base);
-		box-shadow: 0 1px 4px #32263416;
-	}
 	.mail-assistant-toggle {
 		color: light-dark(#614595, #e1d2ff);
 		background: light-dark(#f1eaff, #3b3151);

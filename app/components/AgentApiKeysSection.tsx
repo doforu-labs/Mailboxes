@@ -7,9 +7,8 @@
  *
  * These are the *global* keys an external LLM / MCP client presents to the
  * root-mounted agent gateway (`POST /mcp`, `GET /tools`, `POST /tools/call`)
- * as `Authorization: Bearer <key>`. Unlike the old domain-scoped keys they are
- * not tied to a mailbox or domain, so there is exactly one list for the whole
- * account.
+ * as `Authorization: Bearer <key>`. Keys are managed at account level and
+ * can be restricted to selected mailboxes.
  *
  * Three flows, all backed by the admin endpoints under
  * `/api/v1/agent-api-keys` (session-cookie auth):
@@ -18,6 +17,7 @@
  *   3. revoke  — DELETE /:id, behind a confirmation dialog
  */
 
+import { SettingsHeading } from "./SettingsShell";
 import {
 	Badge,
 	Button,
@@ -29,8 +29,6 @@ import {
 } from "@cloudflare/kumo";
 import {
 	Check,
-	ChevronDown,
-	ChevronRight,
 	Copy,
 	Key,
 	Plus,
@@ -470,8 +468,7 @@ function RevokeKeyDialog({
 export function AgentApiKeysSection() {
 	const { t, i18n } = useTranslation("agentApiKeys");
 	const toastManager = useKumoToastManager();
-	const { data: keys = [], isLoading, isError } = useAgentApiKeys();
-	const [isExpanded, setIsExpanded] = useState(false);
+	const { data: keys = [], isLoading, isError, refetch } = useAgentApiKeys();
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
 	const [created, setCreated] = useState<CreatedKey | null>(null);
 	const [revokeTarget, setRevokeTarget] = useState<{
@@ -481,137 +478,55 @@ export function AgentApiKeysSection() {
 
 	const activeCount = keys.filter((key) => !isRevoked(key)).length;
 
-	// The list is usually already in cache (the query starts as soon as this
-	// section mounts), so an inline error strip reads better than a toast fired
-	// from render. It sits in the expanded body only — the collapsed header
-	// stays a quiet summary.
 	return (
-		<div className="overflow-hidden rounded-xl border border-kumo-line bg-kumo-base">
-			{/* Collapsed header */}
-			<button
-				type="button"
-				className="flex w-full items-center gap-3 px-5 py-3.5 text-left transition-colors hover:bg-kumo-fill/50"
-				onClick={() => setIsExpanded(!isExpanded)}
-			>
-				<div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-kumo-fill text-kumo-default">
-					<Key size={16} />
+		<>
+			<SettingsHeading title={t("settings:keysTitle")} description={t("settings:keysIntro")}>
+				<button className="settings-primary" onClick={() => setIsCreateOpen(true)}>
+					<Plus size={17} />{t("createKey")}
+				</button>
+			</SettingsHeading>
+			<p className="settings-help">{t("expandedDescription")}</p>
+			{isLoading ? (
+				<div className="settings-empty"><Loader size="base" /></div>
+			) : isError ? (
+				<div role="alert" className="settings-empty">
+					{t("loadFailed")}
+					<button className="underline" onClick={() => void refetch()}>{t("common:retry")}</button>
 				</div>
-				<div className="min-w-0 flex-1">
-					<div className="text-sm font-medium text-kumo-default">
-						{t("title")}
-					</div>
-					<div className="text-xs text-kumo-subtle">{t("description")}</div>
-				</div>
-				<Badge variant={activeCount > 0 ? "info" : "secondary"}>
-					{t("badgeCount", { count: activeCount })}
-				</Badge>
-				{isExpanded ? (
-					<ChevronDown size={16} className="shrink-0 text-kumo-muted" />
-				) : (
-					<ChevronRight size={16} className="shrink-0 text-kumo-muted" />
-				)}
-			</button>
-
-			{/* Expanded content */}
-			{isExpanded && (
-				<div className="space-y-4 border-t border-kumo-line px-5 py-5">
-					<p className="text-xs text-kumo-subtle">{t("expandedDescription")}</p>
-
-					{isError && (
-						<div className="flex gap-2 rounded border border-red-200 bg-red-50 p-3 text-sm">
-							<TriangleAlert
-								size={16}
-								className="mt-0.5 shrink-0 text-red-500"
-							/>
-							<span className="text-kumo-default">{t("loadFailed")}</span>
-						</div>
-					)}
-
-					{isLoading ? (
-						<div className="flex items-center justify-center py-6">
-							<Loader size="base" />
-						</div>
-					) : keys.length === 0 ? (
-						<div className="rounded-lg border border-dashed border-kumo-line px-5 py-8 text-center">
-							<p className="text-sm text-kumo-subtle">{t("empty")}</p>
-						</div>
-					) : (
-						<div className="overflow-x-auto">
-							<div className="min-w-[640px] text-left text-xs font-medium text-kumo-subtle">
-								<div className="flex items-center border-b border-kumo-line px-1 py-1.5">
-									<div className="w-[180px]">{t("columnName")}</div>
-									<div className="w-[140px]">{t("columnPrefix")}</div>
-									<div className="w-[80px]">{t("columnScopes")}</div>
-									<div className="w-[120px]">{t("columnCreated")}</div>
-									<div className="flex-1">{t("columnLastUsed")}</div>
-									<div className="w-[60px] text-right">
-										{t("columnActions")}
-									</div>
+			) : keys.length === 0 ? (
+				<div className="settings-empty"><Key size={28} />{t("empty")}</div>
+			) : (
+				<section>
+					<h2 className="domain-count">{t("badgeCount", { count: activeCount })}</h2>
+					<ul>
+						{keys.map((key) => (
+							<li key={key.id} className="settings-key">
+								<div>
+									<strong>{key.name}</strong>
+									<code>{key.prefix}…</code>
 								</div>
-								{keys.map((key) => {
-									const revoked = isRevoked(key);
-									const created = formatDate(key.created_at, i18n.language);
-									const lastUsed = formatDate(key.last_used_at, i18n.language);
-									return (
-										<div
-											key={key.id}
-											className={`flex items-center border-b border-kumo-line px-1 py-2 text-xs ${
-												revoked ? "opacity-60" : ""
-											}`}
-										>
-											<div className="flex w-[180px] items-center gap-1.5 truncate pr-2">
-												<span className="truncate text-kumo-default">
-													{key.name}
-												</span>
-												{revoked && (
-													<Badge variant="secondary">{t("revoked")}</Badge>
-												)}
-											</div>
-											<div className="w-[140px] truncate pr-2 font-mono text-kumo-default">
-												{key.prefix}…
-											</div>
-											<div className="w-[80px]">
-												<Badge variant="secondary">{key.scopes}</Badge>
-											</div>
-											<div className="w-[120px] text-kumo-subtle">
-												{created ?? "—"}
-											</div>
-											<div className="flex-1 text-kumo-subtle">
-												{lastUsed ?? t("never")}
-											</div>
-											<div className="flex w-[60px] justify-end">
-												<Button
-													variant="ghost"
-													size="sm"
-													disabled={revoked}
-													onClick={() =>
-														setRevokeTarget({ id: key.id, name: key.name })
-													}
-													aria-label={t("revokeKey")}
-													title={t("revokeKey")}
-													className="text-kumo-subtle hover:text-red-500"
-												>
-													<Trash2 size={14} />
-												</Button>
-											</div>
-										</div>
-									);
-								})}
-							</div>
-						</div>
-					)}
-
-					<div className="flex justify-end">
-						<Button
-							variant="primary"
-							size="sm"
-							icon={<Plus size={16} />}
-							onClick={() => setIsCreateOpen(true)}
-						>
-							{t("createKey")}
-						</Button>
-					</div>
-				</div>
+								<Badge variant="secondary">
+									{isRevoked(key) ? t("revoked") : key.scopes === "read" ? t("createKeyScopeRead") : t("createKeyScopeAll")}
+								</Badge>
+								<div>
+									<span>{t("columnCreated")} {formatDate(key.created_at, i18n.language) ?? "—"}</span>
+									<span>{t("columnLastUsed")} {formatDate(key.last_used_at, i18n.language) ?? t("never")}</span>
+								</div>
+								<Button
+									variant="ghost"
+									size="sm"
+									disabled={isRevoked(key)}
+									onClick={() => setRevokeTarget({ id: key.id, name: key.name })}
+									aria-label={`${t("revokeKey")} ${key.name}`}
+									title={t("revokeKey")}
+									className="text-kumo-subtle hover:text-red-500"
+								>
+									<Trash2 size={16} />
+								</Button>
+							</li>
+						))}
+					</ul>
+				</section>
 			)}
 
 			<CreateKeyDialog
@@ -627,6 +542,6 @@ export function AgentApiKeysSection() {
 				target={revokeTarget}
 				onClose={() => setRevokeTarget(null)}
 			/>
-		</div>
+		</>
 	);
 }

@@ -13,6 +13,7 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useParams } from "react-router";
+import { LanguagePreference } from "~/components/LanguageSwitcher";
 import { useMailbox, useUpdateMailbox } from "~/queries/mailboxes";
 import type { AiProviderSettings } from "~/types";
 
@@ -114,6 +115,7 @@ export default function MailboxSettingsRoute() {
 							{t("mailbox.general")}
 						</div>
 						<div className="space-y-3">
+							<LanguagePreference />
 							<Input
 								label={t("mailbox.displayNameLabel")}
 								value={displayName}

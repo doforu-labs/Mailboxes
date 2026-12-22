@@ -4,7 +4,6 @@
 //     https://opensource.org/licenses/Apache-2.0
 // Modifications Copyright (c) 2026 Doforu, distributed under the AGPL-3.0-only (see LICENSE).
 
-import LanguageSwitcher from "./LanguageSwitcher";
 import { MailboxIcon } from "./MailVisuals";
 import { Button, Dialog, Input, Tooltip } from "@cloudflare/kumo";
 import { Archive, FilePen, Folder, Send, Pencil, Plus, Trash2, Inbox } from "lucide-react";
@@ -250,10 +249,6 @@ export default function Sidebar() {
 					</div>
 				)}
 			</nav>
-
-			<div className="mail-language flex px-3 pt-4">
-				<LanguageSwitcher />
-			</div>
 
 			{/* Create folder dialog */}
 			<Dialog.Root open={isCreateFolderOpen} onOpenChange={setIsCreateFolderOpen}>
