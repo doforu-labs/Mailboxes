@@ -1,112 +1,131 @@
 <div align="center">
-  <h1><picture><source media="(prefers-color-scheme: dark)" srcset="./logo-rounded-dark.png"><img src="./logo-rounded.png" alt="Mailboxes 图标：白色字母 M，中间的凹谷同时也是信封的封盖，黑底" width="48" align="absmiddle"></picture>&nbsp;&nbsp;Mailboxes</h1>
-  <p><strong>你的域名，给你的 AI 一个真邮箱，$0。</strong><br>
-  <em>它读信、翻历史、写草稿。按发送的，是你。</em></p>
-
+  <h1><picture><source media="(prefers-color-scheme: dark)" srcset="./logo-rounded-dark.png"><img src="./logo-rounded.png" alt="" width="42" align="absmiddle"></picture>&nbsp; Mailboxes</h1>
+  <p><strong>自建域名邮箱，让 AI 帮你查信、写回复。</strong><br>
+  一页管理多个域名，部署在自己的 Cloudflare 账号里。</p>
   <p>
-    <a href="https://github.com/doforu-labs/Mailboxes/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/doforu-labs/Mailboxes/actions/workflows/ci.yml/badge.svg"></a>
-    <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-blue.svg"></a>
-    <img alt="免费" src="https://img.shields.io/badge/cost-%240%20on%20free%20plans-brightgreen">
-    <a href="https://github.com/doforu-labs/Mailboxes/pulls"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg"></a>
+    <a href="https://mailboxes-demo.agate.workers.dev/"><strong>免密试用 →</strong></a> ·
+    <a href="#快速部署">快速部署</a> ·
+    <a href="#接入自己的-ai-助手">接入 AI</a> ·
+    <a href="./README.md">English</a>
   </p>
-
-  <img src="./demo_app.png" alt="Mailboxes 打开在收件箱，助手写好的草稿在右侧面板等着确认" width="880">
-
-  **[打开在线演示 →](https://mailboxes-demo.agate.workers.dev)** —— 只读，不用注册，不用密码。
-  [![三十秒演示：来信、助手写草稿、你来点发送](./demo-30s.png)](./demo-30s.mp4)
+  <a href="https://mailboxes-demo.agate.workers.dev/"><picture><source media="(max-width: 600px)" srcset="./docs/images/mailboxes-zh-mobile.svg"><img src="./docs/images/mailboxes-zh.svg" width="100%" alt="使用示例：在三个域名邮箱中选中一个，让 AI 助手为 Marc 起草一封关于无障碍审查的回复"></picture></a>
+  <p><sub>只读演示 · 无需注册 · <a href="./docs/images/thread-zh.png">查看全宽阅读页</a></sub></p>
 </div>
 
----
+## 先试试这三件事
 
-> [English](./README.md) · **简体中文**
+打开[在线演示](https://mailboxes-demo.agate.workers.dev/)，点击「**以访客身份进入**」，选择 **`hello@fernhill.studio`**。如果页面是英文，点击右上角的「中文」即可切换。
 
-地址是真的：`hello@你的域名.com`、`support@`、`agent@`，或者一条 catch-all，把这个域名下的来信全收进来。信带着完整会话和附件落进收件箱，agent 读了、翻了以前的邮件、把回信写成草稿放在它正在处理的那个邮箱里 —— 然后停下。**它唯一不能自己走的一步，是发送。**
+1. **接手一个项目。** 打开 *Website refresh — phase two kickoff*，一次读完 7 封往来邮件，看看客户最后补了什么要求。
+2. **找回那份表格。** 打开 *Q3 numbers for the Northgate deck*，在正文下方找到 Marc 发来的 CSV 附件。
+3. **看看 AI 怎么帮忙。** 点击星光图标，看看助手为 Marc 写的回复草稿，以及它从邮件里找出的 Klee Architects 合同进展。
 
-它跑在你自己的 Cloudflare 账号里，用的是 Cloudflare 和 Resend 的免费套餐 —— 中间没有我们的服务，没有东西要租，也没有钱要付给我们。5 GB 邮件、10 GB 附件、每天 100 封发信；第十个邮箱和第一个一样贵。
-
-## 你的 agent 得到什么
-
-- **一个能长期用下去的地址。** 域名上的任意地址 —— `hello@`、`support@`、agent@ —— 或者一个 catch-all，把这个域名下所有来信都收进来。多个域名可以并排放。
-- **它能读的信。** 每封都带着完整会话和附件落进收件箱，不是需要你再去重塑一遍的 webhook 数据。
-- **一段它能翻的记忆。** 「上个月客户怎么说的？」它从你自己的邮件里答，而不是从你粘贴进去的摘要里猜。
-- **它能写的东西。** 草稿直接落在它正在处理的那个邮箱里。唯一不能自己走的一步，是发送。
-- **一扇给现有 agent 的门。** 你可以用自带的侧边面板跟它说话，也可以把你自己那套接进来：任何 MCP 客户端，或者任何能调 HTTP 工具的宿主，配一个设置页里的密钥就行。
-- **一个给你用的界面。** 它同时也是一个你能干活的邮件客户端 —— 文件夹、会话、搜索、富文本写信、附件、主题。agent 是坐在你收件箱旁边，不是取代它。
-
-## 把邮箱跑起来
-
-你需要三样东西：一个 **DNS 托管在 Cloudflare 的域名**、**Node.js 20+**、一个免费的 **Cloudflare 账号**。
-
-```bash
-npm install
-npm run setup
-```
-
-`npm run setup` 会建好存储、建好数据库、构建、部署，然后把你的网址打印出来。重复跑是安全的 —— 已经存在的东西会跳过。
-
-然后打开那个网址：
-
-1. **创建你的账号。** 第一次访问是一个初始化向导。没有默认密码，也不需要事先配置什么。
-2. **建一个邮箱。** 在域名上挑个地址，比如 `hello@你的域名.com`。
-3. **把收信打开。** 在 **设置** 里存一个 Cloudflare API 令牌，再添加域名：应用会自己打开 Email Routing，并把 catch-all 指到你的邮箱。不存令牌也行，就是在 Cloudflare 后台加一条 catch-all 规则。
-4. **把发信打开**（如果你打算让它发信）。添加域名时贴一个免费的 [Resend](https://resend.com) 密钥，应用会自己在那边建好域名、写好 DNS 记录。
-
-## 花钱吗？
-
-不花。我们不收你钱，个人用或者小产品也都在免费额度里：每天 10 万次请求、5 GB 邮件、10 GB 附件、每天 1 万个 AI 神经元，以及 Resend 每天 100 封发信。第十个邮箱和第一个一样贵 —— 没有任何按人头算的东西。
-
-## 接入你自己的 agent
-
-打开 **设置 → Agent API 密钥**，建一个，复制走。它只显示一次，而每一次使用都会被记录。
-
-- **MCP 客户端** → 指向 `https://你的应用.workers.dev/mcp`
-- **能调 HTTP 工具的东西** → `GET /tools` 看工具列表，`POST /tools/call` 调一个
-- 密钥放在 `Authorization: Bearer mbx_...` 里
-
-你的 agent 拿到的是和内置面板一样的 14 个工具。如果它不该发信，就把密钥设成**只读**；也可以限定它只能碰哪几个邮箱。
-
-## 常见问题
-
-### 真的免费吗？
-
-真的 —— 个人用和小产品都免费。我们不收钱；应用跑在你自己的 Cloudflare 账号里，用的是 Cloudflare 和 Resend 的免费套餐。
-
-### 添加域名时说「已注册到另一个团队」
-
-这句话是 Resend 说的，不是 Mailboxes。一个域名同一时间只能在一个 Resend 团队里生效，所以它多半还挂在某个旧账号上。去那边删掉，或者在 Resend 里用一个 TXT 记录把它认领回来。收信不受影响 —— 收信走的是 Cloudflare Email Routing。
-
-### 能让 agent 不问我就发出去吗？
-
-目前不行。它写草稿，你确认。自动回复是下一步。
-
-### 助手用的是哪个模型？
-
-Cloudflare 自带的 AI，不用配密钥。任何邮箱也可以改成任意 OpenAI 兼容的接口；那个接口不通时会自动回落到默认模型。
-
-## 接下来要做的
-
-- 自动回复 —— 来信之后自己回出去，不用人点
-- 团队共享邮箱 —— 一个邮箱几个人用，带权限
-- 更多发信服务商，不止 Resend
-- 一层联系人 —— 而不是从邮件头里现解析出来的名字
+演示站使用虚构数据，保留了较早的收件箱布局。AI 面板展示预先录制的示例对话。自己部署后就能使用新版全宽阅读页和实时 AI 助手。
 
 <details>
-<summary><strong>给负责部署和维护的人</strong></summary>
+<summary>查看新版收件箱和全宽阅读页</summary>
 
-日常重新部署用 `npm run deploy`。它会先跑一遍新的数据库迁移，已经跑过的会跳过。
+**收件箱** · 按会话浏览邮件，直接查看发件人、主题和未读状态。
 
-不要单独跑 `wrangler deploy` —— 它会跳过迁移，也跳过构建时加上的部署保护，于是表结构变了、表却没建，就这么上生产了。
+![新版收件箱，左侧是邮箱与文件夹，右侧按会话排列邮件](./docs/images/inbox-zh.png)
 
-想在本机跑，`npm run dev` 用的是本地数据库和本地存储，不需要 Cloudflare 资源。`npm run setup -- --dry-run` 可以先看看首次部署都会做什么。
+**打开邮件** · 点击收件箱里的第二封邮件，查看 Marc 发来的季度数据说明和附件 `q3-metrics.csv`。
 
-管理员密码的哈希做法 —— 以及它为什么能塞进免费套餐的 CPU 限制里 —— 写在 [SECURITY.md](SECURITY.md)。其它的都在应用内的 **设置** 里填：没有凭据文件，也没有环境变量要配。代码里该讲清理由的地方都写了注释。
+![单封邮件阅读页，显示 Marc 的发件信息、完整正文和 CSV 附件](./docs/images/thread-zh.png)
 
 </details>
 
+## 适合哪些场景
+
+| 你的日常 | 可以怎么用 |
+| --- | --- |
+| 同时维护几个产品 | 在首页查看每个邮箱的最新来信、发件人和未读数，按域名筛选，或者只看有未读的邮箱。 |
+| 客服和账单分开处理 | 建立 `support@` 和 `billing@`，再用兜底地址（catch-all）接收寄给其他地址的来信。 |
+| 每天要翻很多邮件 | 用 `from:`、`is:unread`、`has:attachment` 组合搜索。读完一封可以直接切换到下一封，返回时保留列表位置。 |
+| 想给 AI 分配一项任务 | 将密钥限制到指定邮箱，让助手整理待回复的客户问题。授予写入权限后，还能把回复保存到草稿箱。 |
+
+[Email Routing](https://developers.cloudflare.com/email-routing/) 负责收信，[D1](https://developers.cloudflare.com/d1/) 存储邮件，[R2](https://developers.cloudflare.com/r2/) 存储附件和邮箱配置。这些资源都在你的 Cloudflare 账号里。不开 AI 也可以正常收发邮件。
+
+## 快速部署
+
+准备好 **Node.js 24**（与 [`.nvmrc`](./.nvmrc) 一致）、已开通 R2 的 Cloudflare 账号，以及一个由 Cloudflare 托管 DNS 的域名。
+
+```sh
+git clone https://github.com/doforu-labs/Mailboxes.git
+cd Mailboxes
+npm ci
+npm run setup
+```
+
+[部署脚本](./scripts/setup.mjs)会按需引导你登录 Cloudflare，创建缺少的存储资源、初始化新数据库、构建并部署应用，最后打印访问地址。想先预览操作，可以在执行部署前运行 `npm run setup -- --dry-run`。
+
+1. **创建管理员。** 部署完成后尽快打开访问地址，按向导创建首个管理员账号。系统没有默认密码。
+2. **配置收信。** 添加域名，创建 `hello@yourdomain.com` 这样的邮箱。在 Cloudflare Email Routing 里把该地址或 catch-all 规则指向 Mailboxes Worker。也可以在应用设置里填入 Cloudflare API 令牌，由应用配置路由。
+3. **检查第一封邮件。** 从另一个邮箱给新地址发一封测试邮件，打开收件箱确认收到。
+4. **按需开通发信。** 在域名设置里填写 [Resend](https://resend.com) API 密钥，完成发信域名验证。
+
+如果主域名已经用其他服务收信，建议先用单独的域名试用，避免影响现有投递规则。
+
+## 接入自己的 AI 助手
+
+内置助手默认使用 [Workers AI](https://developers.cloudflare.com/workers-ai/)。你也可以为每个邮箱单独配置兼容 OpenAI 的接口，或通过 MCP 和 HTTP 接入常用的 AI 客户端。
+
+进入 **设置 → Agent API Key**，新建一把**只读**密钥，限制到一个邮箱，并在创建时复制密钥。连接后可以问它「找出还在等我回复的客户，列出每位客户最后问的问题和对应邮件主题。」
+
+| 接入方式 | 配置 |
+| --- | --- |
+| MCP | 使用 HTTP 传输，地址填 `https://your-app.workers.dev/mcp`。 |
+| HTTP | 用 `GET /tools` 查看可用工具，`POST /tools/call` 调用工具。 |
+| 身份验证 | 两种方式都使用请求头 `Authorization: Bearer <your-key>`。 |
+
+把部署地址（末尾不带斜杠）和密钥分别放入环境变量 `MAILBOXES_URL` 和 `MAILBOXES_KEY`。下面的请求只列出这把密钥能访问的邮箱。
+
+```sh
+curl -fsS "$MAILBOXES_URL/tools/call" \
+  -H "Authorization: Bearer $MAILBOXES_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"list_mailboxes","arguments":{}}'
+```
+
+**注意权限范围。** 只读密钥可以列出邮箱、搜索和阅读邮件。完整权限还允许保存草稿、发信、移动和删除邮件。持有完整权限密钥的客户端可以直接发信，无需在网页上再次确认。如果每封邮件都要亲自审核，可以只开放读取权限，让助手生成建议，再由你把内容复制到写信窗口。
+
+## 常见问题
+
+<details>
+<summary><strong>搭一个邮箱要多少钱？</strong></summary>
+
+Mailboxes 不按邮箱数量收费。轻量使用可能在服务商的免费额度内。域名、Cloudflare 资源、发信和 AI 调用的费用取决于你选择的服务和实际用量。可查看 [Workers 计费说明](https://developers.cloudflare.com/workers/platform/pricing/)和 [Resend 套餐](https://resend.com/pricing)。
+
+</details>
+
+<details>
+<summary><strong>Resend 提示域名已注册到其他团队，怎么办？</strong></summary>
+
+检查这个域名原来绑定的 Resend 团队，按服务商的流程完成验证或迁移。收信可以单独通过 Cloudflare Email Routing 测试。
+
+</details>
+
+<details>
+<summary><strong>怎样在本地运行或更新已有部署？</strong></summary>
+
+### 本地开发
+
+执行 `npm ci` 后，依次运行 `npm run db:migrate:local` 和 `npm run dev`，使用本地 D1 和 R2 数据。开发时请使用测试地址和凭据。
+
+日常更新使用 **`npm run deploy`**，它会先构建应用，再应用待执行的远程迁移，最后部署 Worker。直接执行 `wrangler deploy` 可能会发布旧资源并跳过数据库迁移。
+
+如果首次安装时检测到已有数据库存在待执行的迁移，请先检查迁移内容，确认后再运行 `npm run setup -- --migrate`。脚本写入的数据库 ID 请保留在本地配置中。
+
+</details>
+
+## 一起改进 Mailboxes
+
+如果你也想给自己的项目搭一套邮箱，欢迎[在 GitHub 上点个 Star](https://github.com/doforu-labs/Mailboxes)，方便以后回来部署。
+
+共享邮箱、自动回复、更多发信服务和联系人管理，你最需要哪一个？欢迎[聊聊使用场景](https://github.com/doforu-labs/Mailboxes/discussions/categories/ideas)或[提交改进](./CONTRIBUTING.md)。
+
+[部署帮助](./SUPPORT.md) · [安全说明](./SECURITY.md) · [更新日志](./CHANGELOG.md) · [持续集成](https://github.com/doforu-labs/Mailboxes/actions/workflows/ci.yml)
+
 ## 许可证
 
-[AGPL-3.0](LICENSE)。如果你改了它、并且作为服务提供给其他人，你得把源码也给他们。
-
-Mailboxes 建立在 Cloudflare 的 [agentic-inbox](https://github.com/cloudflare/agentic-inbox) 之上，包含它的 Apache-2.0 代码；那部分仍是 Apache-2.0（见 [LICENSE-APACHE](LICENSE-APACHE) 和 [NOTICE](NOTICE)），这里新增和改动的一切是 AGPL-3.0。
-
-跑在 [Cloudflare Email Routing](https://developers.cloudflare.com/email-routing/)、[D1](https://developers.cloudflare.com/d1/)、[R2](https://developers.cloudflare.com/r2/)、[Workers AI](https://developers.cloudflare.com/workers-ai/) 和 [Resend](https://resend.com) 上。欢迎参与 —— 见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+Mailboxes 基于 Cloudflare 的 [agentic-inbox](https://github.com/cloudflare/agentic-inbox) 构建。新增和修改的代码采用 [AGPL-3.0](./LICENSE)，原有的 Apache-2.0 代码沿用其原始许可。详见 [LICENSE-APACHE](./LICENSE-APACHE) 和 [NOTICE](./NOTICE)。

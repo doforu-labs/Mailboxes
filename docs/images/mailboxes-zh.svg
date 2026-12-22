@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="472" viewBox="0 0 1200 472" fill="none" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, 'PingFang SC', sans-serif">
+  <title>Mailboxes · 三个邮箱，一封 AI 帮忙起草的回复</title>
+  <defs>
+    <linearGradient id="sun" x2="1" y2="1">
+      <stop stop-color="#FFF3BC"/><stop offset=".55" stop-color="#FFE48A"/><stop offset="1" stop-color="#FFD458"/>
+    </linearGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="1.2" fill="#B1771D" opacity=".24"/>
+    </pattern>
+    <filter id="lift" x="-25%" y="-25%" width="155%" height="170%">
+      <feDropShadow dx="1" dy="4" stdDeviation="3" flood-opacity=".08" flood-color="#733416"/>
+      <feDropShadow dx="1" dy="16" stdDeviation="16" flood-opacity=".12" flood-color="#733416"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="472" rx="26" fill="url(#sun)"/>
+  <rect width="1200" height="472" rx="26" fill="url(#dots)"/>
+  <g filter="url(#lift)">
+    <rect x="58" y="47" width="566" height="375" rx="24" fill="#fff"/>
+  </g>
+  <g fill="#222126">
+    <text x="92" y="105" font-size="34" font-weight="750" letter-spacing="-1">全部邮箱</text>
+    <text x="92" y="135" fill="#686570" font-size="19">3 个邮箱 · 6 封未读</text>
+    <rect x="424" y="82" width="166" height="44" rx="22" fill="#FFDC60"/>
+    <path d="M442 104h14m-7-7v14" stroke="#222126" stroke-width="2" stroke-linecap="round"/>
+    <text x="516" y="110" text-anchor="middle" font-size="17" font-weight="600">新建邮箱</text>
+    <rect x="75" y="157" width="532" height="82" rx="14" fill="#fff8df"/>
+    <g transform="translate(0 198)">
+      <circle cx="122" r="28" fill="#FFDE65"/>
+      <g transform="translate(122) rotate(-9)" stroke="#29232d" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" fill="none"><rect x="-17" y="-12" width="34" height="24" rx="3" fill="#fff5cb"/><path d="m-16-10 16 13 16-13M-16 11l11-11m21 11L5 0"/><circle r="4.5" cy="2" fill="#ff7479"/></g>
+      <text x="170" y="-4" font-size="22" font-weight="650">Fernhill Studio</text>
+      <text x="170" y="22" font-size="19" fill="#625F67">hello@fernhill.studio</text>
+      <circle cx="549" r="17" fill="#E73958"/>
+      <text x="549" y="6.5" text-anchor="middle" fill="#FFF" font-size="18" font-weight="700">3</text>
+    </g>
+    <g transform="translate(0 282)">
+      <circle cx="122" r="28" fill="#C7F7E4"/>
+      <g transform="translate(122) rotate(9)" stroke="#29232d" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M-12-16l4 3 4-3 4 3 4-3 4 3 4-3v32l-4-3-4 3-4-3-4 3-4-3-4 3Z" fill="#97e0bf"/><path d="M-6-6h11M-6 0H6M-6 6H2"/></g>
+      <text x="170" y="-4" font-size="22" font-weight="650">Fernhill Billing</text>
+      <text x="170" y="22" font-size="19" fill="#625F67">billing@fernhill.studio</text>
+      <circle cx="549" r="17" fill="#E73958"/>
+      <text x="549" y="6.5" text-anchor="middle" fill="#FFF" font-size="18" font-weight="700">2</text>
+    </g>
+    <g transform="translate(0 366)">
+      <circle cx="122" r="28" fill="#E9E1FF"/>
+      <g transform="translate(122) rotate(-9)" stroke="#29232d" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" fill="none"><rect x="-14" y="-16" width="28" height="32" rx="5" fill="#c3aff8"/><path d="M-8-4h5l3-7 4 15 3-8h2M-8 9h13"/></g>
+      <text x="170" y="-4" font-size="22" font-weight="650">Lumen Labs</text>
+      <text x="170" y="22" font-size="19" fill="#625F67">ops@lumen-mail.dev</text>
+      <circle cx="549" r="17" fill="#E73958"/>
+      <text x="549" y="6.5" text-anchor="middle" fill="#FFF" font-size="18" font-weight="700">1</text>
+    </g>
+    <path d="M94 324H585" stroke="#EFEDF0" stroke-width="1.6"/>
+  </g>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M584 199C667 218 749 71 670 99C612 120 716 186 795 64" stroke="#433645" stroke-width="3" stroke-dasharray="5 9"/>
+    <g transform="translate(755 24) scale(1.9) rotate(7 22 18)" stroke="#24212b" stroke-width="1.8">
+      <path d="M3 14 43 1 32 36 20 24 14 31 15 19Z" fill="#FFFEF6"/>
+      <path d="M15 19 43 1 20 24 14 31Z" fill="#FF9961"/>
+    </g>
+    <path d="M747 26l6 10m-21 3 11 6m82 42 7 8" stroke="#FF8365" stroke-width="5"/>
+  </g>
+  <g filter="url(#lift)">
+    <rect x="689" y="128" width="453" height="285" rx="24" fill="white"/>
+    <rect x="844" y="58" width="299" height="54" rx="27" fill="#282530"/>
+  </g>
+  <text x="993" y="92" text-anchor="middle" fill="white" font-size="20" font-weight="550">帮我给 Marc 写封回信</text>
+  <g transform="translate(738 174)">
+    <circle r="23" fill="#F0ECFF"/>
+    <path d="M-3-12Q-2-1 8 1Q-2 3-3 14Q-5 3-15 1Q-5-1-3-12ZM9-16Q10-10 15-9Q10-8 9-3Q8-8 3-9Q8-10 9-16Z" fill="#9978ED" stroke="#56399A" stroke-width="1.8" stroke-linejoin="round"/>
+  </g>
+  <g fill="#27242F">
+    <text x="775" y="181" font-weight="700" font-size="22">AI 助手</text>
+    <rect x="962" y="156" width="151" height="36" rx="18" fill="#D9F8E7"/>
+    <path d="m978 174 5 5 10-11" fill="none" stroke="#18704F" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="1051" y="180" font-weight="600" font-size="17" text-anchor="middle" fill="#156246">已存草稿</text>
+    <path d="M719 211H1111" stroke="#ECEAEF" stroke-width="1.5"/>
+    <text x="721" y="250" font-size="22" font-weight="650">回复：无障碍审查</text>
+    <text x="721" y="293" font-size="21">Marc，你好！</text>
+    <text x="721" y="332" font-size="21">22 号我们有空。两处问题都已修复，</text>
+    <text x="721" y="362" font-size="21">可以在测试环境里检查了。</text>
+  </g>
+</svg>
