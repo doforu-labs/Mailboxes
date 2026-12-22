@@ -9,7 +9,7 @@
     <a href="./README.zh-CN.md">简体中文</a>
   </p>
   <a href="https://mailboxes-demo.agate.workers.dev/"><picture><source media="(max-width: 600px)" srcset="./docs/images/mailboxes-mobile.svg"><img src="./docs/images/mailboxes.svg" width="100%" alt="Example workflow showing three custom-domain mailboxes alongside a draft reply to Marc about an accessibility audit"></picture></a>
-  <p><sub>Read-only · No sign-up · <a href="./docs/images/thread-zh.png">Preview the full-width reader</a></sub></p>
+  <p><sub>Read-only demo · No sign-up · <a href="./docs/images/thread-en.jpg">Preview the full-width reader</a></sub></p>
 </div>
 
 ## Take a look inside
@@ -20,18 +20,20 @@ Open the [live demo](https://mailboxes-demo.agate.workers.dev/), choose **Enter 
 2. **Find the file.** Open *Q3 numbers for the Northgate deck* to find the attached CSV file.
 3. **See how the assistant works.** Click the sparkle icon to read the sample draft for Marc and see which part of the Klee Architects deal is still open.
 
-The demo is read-only. It shows a recorded AI conversation and an earlier inbox layout. Your own deployment includes the full-width reader and a live assistant.
+The public demo lets you browse and search sample mail. Sending, saving drafts and deleting messages are disabled. To send email from your own deployment, [configure Resend and verify your domain](#quick-start).
+
+The demo uses an earlier inbox layout and a recorded AI conversation.
 
 <details>
-<summary>See the current inbox and full-width reader (Chinese interface)</summary>
+<summary>See the current inbox and full-width reader</summary>
 
 **Inbox** · Scan senders, subjects and unread conversations across the full list.
 
-![The current inbox with folders on the left and conversations on the right](./docs/images/inbox-zh.png)
+![The current inbox with folders on the left and conversations on the right](./docs/images/inbox-en.jpg)
 
 **Read a message** · Open the second email in the inbox to read Marc’s note on the quarterly figures and see the attached `q3-metrics.csv`.
 
-![An open email from Marc with sender details, the full message and a CSV attachment](./docs/images/thread-zh.png)
+![An open email from Marc with sender details, the full message and a CSV attachment](./docs/images/thread-en.jpg)
 
 </details>
 
