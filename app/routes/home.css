@@ -32,7 +32,6 @@
 		flex: 1;
 		min-width: 0;
 		padding: 46px clamp(24px, 4vw, 68px);
-		max-width: 1460px;
 	}
 	& header,
 	.desk-bar,
