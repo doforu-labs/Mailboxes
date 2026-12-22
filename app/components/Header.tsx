@@ -4,14 +4,12 @@
 //     https://opensource.org/licenses/Apache-2.0
 // Modifications Copyright (c) 2026 Doforu, distributed under the AGPL-3.0-only (see LICENSE).
 
-// [i18n-foundation] LanguageSwitcher mounted here; preserve on text extraction
 import { Button, Tooltip } from "@cloudflare/kumo";
 import { Settings, Menu, Search, Sparkles, X } from "lucide-react";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import { useUIStore } from "~/hooks/useUIStore";
-import LanguageSwitcher from "~/components/LanguageSwitcher";
 
 export default function Header() {
 	const { t } = useTranslation("layout");
@@ -132,10 +130,6 @@ export default function Header() {
 			<div
 				className={`mail-tools items-center ml-auto shrink-0 ${isSearchExpanded ? "hidden md:flex" : "flex"}`}
 			>
-				{/* [i18n-foundation] LanguageSwitcher mounted here; preserve on text extraction */}
-				<div className="mail-language">
-					<LanguageSwitcher />
-				</div>
 				<Tooltip content={t("header.aiAssistant")} side="bottom" asChild>
 					<Button
 						variant="ghost"

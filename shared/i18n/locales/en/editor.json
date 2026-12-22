@@ -12,6 +12,9 @@
 	"undo": "Undo",
 	"redo": "Redo",
 	"urlPrompt": "URL",
+	"previous": "Previous message",
+	"next": "Next message",
+	"loadFailed": "Could not open this message. Return to the list and try again.",
 	"backToList": "Back to list",
 	"edit": "Edit",
 	"reply": "Reply",
@@ -21,8 +24,11 @@
 	"unstar": "Unstar",
 	"markAsUnread": "Mark as unread",
 	"markAsRead": "Mark as read",
-	"copyAll": "Copy all (with subject and addresses)",
-	"viewSource": "View source",
+	"copyAll": "Copy entire email",
+	"viewSource": "View message headers",
 	"moveToFolder": "Move to folder",
-	"moveTo": "Move to"
+	"moveTo": "Move to",
+	"moreActions": "More actions",
+	"copyThread": "Copy conversation",
+	"actionFailed": "Could not complete this action. Try again."
 }

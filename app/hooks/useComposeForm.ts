@@ -20,21 +20,7 @@ import { useDeleteEmail, useForwardEmail, useReplyToEmail, useSaveDraft, useSend
 import { useMailbox } from "~/queries/mailboxes";
 import { useUIStore } from "~/hooks/useUIStore";
 
-function appendUniqueAddress(
-	addresses: string[],
-	seen: Set<string>,
-	address: string,
-	exclude?: string,
-) {
-	const trimmed = address.trim();
-	if (!trimmed) return;
-
-	const normalized = trimmed.toLowerCase();
-	if (normalized === exclude || seen.has(normalized)) return;
-
-	seen.add(normalized);
-	addresses.push(trimmed);
-}
+import { replyRecipients } from "~/lib/reply-recipients";
 
 interface ComposeFormFields {
 	to: string;
@@ -80,40 +66,6 @@ function buildForwardBody(
 	return `<p><br></p>${sigBlock ? `${sigBlock}<br>` : ""}<div style="border: 1px solid #ddd; padding: 1em; background-color: #f9f9f9; margin: 1em 0;"><strong>Forwarded message:</strong><br><strong>From:</strong> ${safeSender}<br><strong>Date:</strong> ${formatComposeDate(original.date)}<br><strong>Subject:</strong> ${safeSubject}<br><br>${safeBody}</div>`;
 }
 
-function buildReplyAllFields(
-	original: NonNullable<ReturnType<typeof useUIStore.getState>["composeOptions"]["originalEmail"]>,
-	selfAddress?: string,
-) {
-	const toRecipients: string[] = [];
-	const toSeen = new Set<string>();
-	appendUniqueAddress(toRecipients, toSeen, original.sender, selfAddress);
-
-	for (const recipient of splitEmailList(original.recipient)) {
-		appendUniqueAddress(toRecipients, toSeen, recipient, selfAddress);
-	}
-
-	const ccRecipients: string[] = [];
-	const ccSeen = new Set<string>();
-	for (const recipient of splitEmailList(original.cc)) {
-		const normalized = recipient.toLowerCase();
-		if (
-			normalized === selfAddress ||
-			toSeen.has(normalized) ||
-			ccSeen.has(normalized)
-		) {
-			continue;
-		}
-		ccSeen.add(normalized);
-		ccRecipients.push(recipient);
-	}
-
-	return {
-		to: toRecipients.join(", "),
-		cc: ccRecipients.join(", "),
-		showCcBcc: ccRecipients.length > 0,
-	};
-}
-
 function buildInitialComposeFields(
 	composeOptions: ReturnType<typeof useUIStore.getState>["composeOptions"],
 	mailboxEmail: string | undefined,
@@ -139,20 +91,13 @@ function buildInitialComposeFields(
 		};
 	}
 
-	if (mode === "reply") {
+	if (mode === "reply" || mode === "reply-all") {
+		const recipients = replyRecipients(original, mailboxEmail, mode === "reply-all");
 		return {
 			...EMPTY_FIELDS,
-			to: original.sender,
-			subject: getPrefixedSubject(original.subject, "Re"),
-			body: `<p><br></p>${sigBlock ? `${sigBlock}<br>` : ""}${buildQuotedReplyBlock(original.date, original.sender, original.body || "")}`,
-		};
-	}
-
-	if (mode === "reply-all") {
-		const recipients = buildReplyAllFields(original, mailboxEmail?.toLowerCase());
-		return {
-			...EMPTY_FIELDS,
-			...recipients,
+			to: recipients.to.join(", "),
+			cc: recipients.cc.join(", "),
+			showCcBcc: recipients.cc.length > 0,
 			subject: getPrefixedSubject(original.subject, "Re"),
 			body: `<p><br></p>${sigBlock ? `${sigBlock}<br>` : ""}${buildQuotedReplyBlock(original.date, original.sender, original.body || "")}`,
 		};
@@ -210,7 +155,7 @@ export function useComposeForm(mailboxId?: string, _folder?: string) {
 
 		const initialFields = buildInitialComposeFields(
 			composeOptions,
-			currentMailbox?.email,
+			currentMailbox?.email ?? mailboxId,
 			sigBlock,
 		);
 		setError(null);
@@ -220,7 +165,7 @@ export function useComposeForm(mailboxId?: string, _folder?: string) {
 		setShowCcBcc(initialFields.showCcBcc);
 		setSubject(initialFields.subject);
 		setBody(initialFields.body);
-	}, [composeOptions, currentMailbox?.email, sigBlock]);
+	}, [composeOptions, currentMailbox?.email, mailboxId, sigBlock]);
 
 	const handleSaveDraft = async () => {
 		if (!mailboxId || isSending) return; setIsSavingDraft(true); setError(null);

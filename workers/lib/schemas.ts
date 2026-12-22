@@ -107,8 +107,17 @@ export const SendEmailRequestSchema = z
 		message: schemaMessage(DEFAULT_LOCALE, "eitherHtmlOrTextRequired"),
 	});
 
+// Older clients omit these fields and rely on the defaults from the original message.
+const composeFields = {
+	to: RecipientFieldSchema.optional(),
+	cc: RecipientFieldSchema.optional(),
+	bcc: RecipientFieldSchema.optional(),
+	subject: z.string().optional(),
+};
+
 export const ReplyBodySchema = z
 	.object({
+		...composeFields,
 		body: z.string().optional(),
 		html: z.string().optional(),
 		text: z.string().optional(),
@@ -127,26 +136,7 @@ export const ReplyBodySchema = z
 		message: schemaMessage(DEFAULT_LOCALE, "eitherBodyHtmlOrTextRequired"),
 	});
 
-export const ForwardBodySchema = z
-	.object({
-		to: z.union([z.string().email(), z.array(z.string().email())]).optional(),
-		body: z.string().optional(),
-		html: z.string().optional(),
-		text: z.string().optional(),
-		attachments: z
-			.array(
-				z.object({
-					content: z.string(),
-					filename: z.string(),
-					type: z.string().optional(),
-					disposition: z.enum(["attachment", "inline"]).optional(),
-				}),
-			)
-			.optional(),
-	})
-	.refine((data) => data.body || data.html || data.text, {
-		message: schemaMessage(DEFAULT_LOCALE, "eitherBodyHtmlOrTextRequired"),
-	});
+export const ForwardBodySchema = ReplyBodySchema;
 
 export const SendEmailResponseSchema = z.object({
 	id: z.string(),

@@ -36,5 +36,9 @@
 	"noResultsTitle": "No results found",
 	"nothingMatched": "Nothing matched \"{{query}}\". Try different keywords or check your spelling.",
 	"enterSearchTerm": "Enter a search term to find emails by subject, sender, or content.",
-	"searchTipPrefix": "Tip: Use operators like "
+	"searchTipPrefix": "Tip: Use operators like ",
+	"moveToTrash": "Move message to Trash",
+	"deleteForever": "Delete permanently",
+	"discardDraft": "Discard draft",
+	"trashConfirm": "Move this message to Trash? You can restore it later."
 }

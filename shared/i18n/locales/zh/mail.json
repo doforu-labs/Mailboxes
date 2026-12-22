@@ -36,5 +36,9 @@
 	"noResultsTitle": "未找到结果",
 	"nothingMatched": "没有匹配“{{query}}”的内容。请尝试不同的关键词，或检查拼写。",
 	"enterSearchTerm": "输入搜索词，按主题、发件人或内容查找邮件。",
-	"searchTipPrefix": "提示：可使用"
+	"searchTipPrefix": "提示：可使用",
+	"moveToTrash": "移到已删除",
+	"deleteForever": "永久删除",
+	"discardDraft": "丢弃草稿",
+	"trashConfirm": "将这封邮件移到「已删除」？之后可以移回其他文件夹。"
 }

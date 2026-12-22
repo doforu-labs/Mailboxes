@@ -4,35 +4,41 @@
 //     https://opensource.org/licenses/Apache-2.0
 // Modifications Copyright (c) 2026 Doforu, distributed under the AGPL-3.0-only (see LICENSE).
 
-import { Button, Tooltip } from "@cloudflare/kumo";
-import { useEffect, useRef, useState } from "react";
+import { Button, Dialog, DropdownMenu } from "@cloudflare/kumo";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-	Reply,
-	Forward,
 	ArrowLeft,
-	ReplyAll,
-	Code,
 	Copy,
-	MailOpen,
-	Mail,
+	Ellipsis,
+	FileText,
 	Folder as FolderIcon,
-	Send,
+	Forward,
+	Mail,
+	MailOpen,
 	Pencil,
+	Reply,
+	ReplyAll,
+	Send,
 	Star,
 	Trash2,
-	X,
+	ChevronLeft,
+	ChevronRight,
 } from "lucide-react";
+import { FOLDER_DISPLAY_NAMES, getFolderDisplayName } from "shared/folders";
+import { isLocale } from "shared/i18n/config";
+import type { ReaderNavigation } from "~/hooks/useMailReader";
 import type { Folder, Email } from "~/types";
 
 interface EmailPanelToolbarProps {
 	email: Email;
-	mailboxId?: string;
+	hasThread: boolean;
+	canReplyAll: boolean;
+	inTrash: boolean;
 	isDraftFolder: boolean;
 	isSending: boolean;
 	moveToFolders: Folder[];
-	lastReceivedMessage?: Email;
-	onBack: () => void;
+	navigation: ReaderNavigation;
 	onSendDraft: () => void;
 	onEditDraft: () => void;
 	onReply: () => void;
@@ -48,11 +54,13 @@ interface EmailPanelToolbarProps {
 
 export default function EmailPanelToolbar({
 	email,
-	mailboxId,
+	hasThread,
+	canReplyAll,
+	inTrash,
 	isDraftFolder,
 	isSending,
 	moveToFolders,
-	onBack,
+	navigation,
 	onSendDraft,
 	onEditDraft,
 	onReply,
@@ -65,198 +73,181 @@ export default function EmailPanelToolbar({
 	onCopyAll,
 	onDelete,
 }: EmailPanelToolbarProps) {
-	const { t } = useTranslation("editor");
+	const { t, i18n } = useTranslation("editor");
+	const locale = isLocale(i18n.language) ? i18n.language : "en";
+	const [moving, setMoving] = useState(false);
+	const starLabel = email.starred ? t("unstar") : t("star");
 	return (
-		<div className="mail-toolbar flex items-center gap-1 px-3 py-2 border-b border-kumo-line shrink-0 md:px-4">
-			<Button
-				variant="ghost"
-				shape="square"
-				size="sm"
-				icon={<ArrowLeft size={18} />}
-				onClick={onBack}
+		<div className="mail-toolbar flex items-center shrink-0">
+			<button
+				type="button"
+				onClick={navigation.back}
 				aria-label={t("backToList")}
-				className="mail-back shrink-0"
-			/>
-
+				title={t("backToList")}
+				className="mail-back"
+			>
+				<ArrowLeft size={19} />
+			</button>
 			{isDraftFolder ? (
 				<>
-					<Button
-						variant="secondary"
-						className="mail-primary"
-						size="sm"
-						icon={<Send size={16} />}
-						onClick={onSendDraft}
-						loading={isSending}
-					>
-						{isSending ? t("common:sending") : t("common:send")}
-					</Button>
-					<Button
-						variant="secondary"
-						size="sm"
-						icon={<Pencil size={16} />}
+					<button
+						type="button"
+						className="mail-primary mail-label"
 						onClick={onEditDraft}
+						disabled={isSending}
 					>
+						<Pencil size={16} />
 						{t("edit")}
-					</Button>
+					</button>
+					<button
+						type="button"
+						className="mail-label"
+						onClick={onSendDraft}
+						disabled={isSending || !email.recipient?.trim()}
+					>
+						<Send size={16} />
+						{isSending ? t("common:sending") : t("common:send")}
+					</button>
 				</>
 			) : (
 				<>
-					<Tooltip content={t("reply")} side="bottom" asChild>
-						<Button
-							variant="ghost"
-							shape="square"
-							size="sm"
-							icon={<Reply size={18} />}
-							onClick={onReply}
-							aria-label={t("reply")}
-						/>
-					</Tooltip>
-					<Tooltip content={t("replyAll")} side="bottom" asChild>
-						<Button
-							variant="ghost"
-							shape="square"
-							size="sm"
-							icon={<ReplyAll size={18} />}
-							onClick={onReplyAll}
-							aria-label={t("replyAll")}
-						/>
-					</Tooltip>
-					<Tooltip content={t("forward")} side="bottom" asChild>
-						<Button
-							variant="ghost"
-							shape="square"
-							size="sm"
-							icon={<Forward size={18} />}
-							onClick={onForward}
-							aria-label={t("forward")}
-						/>
-					</Tooltip>
+					<button type="button" className="mail-primary mail-label" onClick={onReply}>
+						<Reply size={17} />
+						{t("reply")}
+					</button>
+					<button
+						type="button"
+						className="mail-forward mail-label"
+						aria-label={t("forward")}
+						onClick={onForward}
+					>
+						<Forward size={17} />
+						<span>{t("forward")}</span>
+					</button>
 				</>
 			)}
-
-			<div className="h-5 w-px bg-kumo-fill mx-0.5" />
-
-			<Tooltip content={email.starred ? t("unstar") : t("star")} side="bottom" asChild>
-				<Button
-					variant="ghost"
-					shape="square"
-					size="sm"
-					icon={
-						<Star
-							size={18}
-							fill={email.starred ? "currentColor" : "none"}
-							className={email.starred ? "text-kumo-starred" : ""}
-						/>
-					}
+			{!isDraftFolder && (
+				<button
+					type="button"
 					onClick={onToggleStar}
-					aria-label={email.starred ? t("unstar") : t("star")}
-				/>
-			</Tooltip>
-
-			<Tooltip content={email.read ? t("markAsUnread") : t("markAsRead")} side="bottom" asChild>
-				<Button
-					variant="ghost"
-					shape="square"
-					size="sm"
-					icon={email.read ? <Mail size={18} /> : <MailOpen size={18} />}
-					onClick={onToggleRead}
-					aria-label={email.read ? t("markAsUnread") : t("markAsRead")}
-				/>
-			</Tooltip>
-
-			<MoveToFolderMenu folders={moveToFolders} onMove={onMove} />
-
-			<div className="ml-auto flex items-center gap-0.5">
-				{/* 正文在沙箱 iframe 里，Ctrl+A 只能选中 iframe 自身那个文档，
-				    拿不到主题 / 发件人。这里提供一次性把整封邮件（含标头）复制的入口。 */}
-				<Tooltip content={t("copyAll")} side="bottom" asChild>
-					<Button
-						variant="ghost"
-						shape="square"
-						size="sm"
-						icon={<Copy size={18} />}
-						onClick={onCopyAll}
-						aria-label={t("copyAll")}
+					aria-label={starLabel}
+					title={starLabel}
+					aria-pressed={!!email.starred}
+				>
+					<Star
+						size={18}
+						fill={email.starred ? "currentColor" : "none"}
+						className={email.starred ? "text-kumo-starred" : ""}
 					/>
-				</Tooltip>
-				<Tooltip content={t("viewSource")} side="bottom" asChild>
-					<Button
-						variant="ghost"
-						shape="square"
-						size="sm"
-						icon={<Code size={18} />}
-						onClick={onViewSource}
-						aria-label={t("viewSource")}
-					/>
-				</Tooltip>
-				<Tooltip content={t("common:delete")} side="bottom" asChild>
-					<Button
-						variant="ghost"
-						shape="square"
-						size="sm"
-						icon={<Trash2 size={18} />}
-						onClick={onDelete}
-						aria-label={t("common:delete")}
-					/>
-				</Tooltip>
-				<Tooltip content={t("common:close")} side="bottom" asChild>
-					<Button
-						variant="ghost"
-						shape="square"
-						size="sm"
-						icon={<X size={18} />}
-						onClick={onBack}
-						aria-label={t("common:close")}
-						className="mail-close"
-					/>
-				</Tooltip>
-			</div>
-		</div>
-	);
-}
-
-function MoveToFolderMenu({ folders, onMove }: { folders: Folder[]; onMove: (id: string) => void }) {
-	const { t } = useTranslation("editor");
-	const [open, setOpen] = useState(false);
-	const ref = useRef<HTMLDivElement>(null);
-
-	useEffect(() => {
-		if (!open) return;
-		const handler = (e: MouseEvent) => {
-			if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-		};
-		document.addEventListener("mousedown", handler);
-		return () => document.removeEventListener("mousedown", handler);
-	}, [open]);
-
-	return (
-		<div ref={ref} className="relative">
-			<Tooltip content={t("moveToFolder")} side="bottom" asChild>
-				<Button
-					variant="ghost"
-					shape="square"
-					size="sm"
-					icon={<FolderIcon size={18} />}
-					onClick={() => setOpen((o) => !o)}
-					aria-label={t("moveToFolder")}
-				/>
-			</Tooltip>
-			{open && (
-				<div className="mail-move-menu absolute top-full left-0 z-50 mt-1 min-w-[160px] rounded-lg border border-kumo-line bg-kumo-elevated shadow-lg py-1">
-					<div className="px-3 py-1.5 text-xs font-medium text-kumo-subtle">{t("moveTo")}</div>
-					<div className="h-px bg-kumo-line my-1" />
-					{folders.map((f) => (
-						<button
-							key={f.id}
-							type="button"
-							className="w-full text-left px-3 py-1.5 text-sm text-kumo-default hover:bg-kumo-overlay transition-colors"
-							onClick={() => { onMove(f.id); setOpen(false); }}
-						>
-							{f.name}
-						</button>
-					))}
+				</button>
+			)}
+			<DropdownMenu>
+				<DropdownMenu.Trigger
+					aria-label={t("moreActions")}
+					title={t("moreActions")}
+					disabled={isSending}
+				>
+					<button type="button">
+						<Ellipsis size={20} />
+					</button>
+				</DropdownMenu.Trigger>
+				<DropdownMenu.Content
+					align="end"
+					className="min-w-48 [&_[role=menuitem]]:gap-2 [&_[role=menuitem]]:min-h-9"
+				>
+					{!isDraftFolder && (
+						<>
+							{canReplyAll && (
+								<DropdownMenu.Item icon={<ReplyAll size={16} />} onClick={onReplyAll}>
+									{t("replyAll")}
+								</DropdownMenu.Item>
+							)}
+							<DropdownMenu.Item
+								icon={email.read ? <Mail size={16} /> : <MailOpen size={16} />}
+								onClick={onToggleRead}
+							>
+								{email.read ? t("markAsUnread") : t("markAsRead")}
+							</DropdownMenu.Item>
+							{moveToFolders.length > 0 && (
+								<DropdownMenu.Item icon={<FolderIcon size={16} />} onClick={() => setMoving(true)}>
+									{t("moveToFolder")}
+								</DropdownMenu.Item>
+							)}
+							<DropdownMenu.Separator />
+						</>
+					)}
+					<DropdownMenu.Item icon={<Copy size={16} />} onClick={onCopyAll}>
+						{hasThread ? t("copyThread") : t("copyAll")}
+					</DropdownMenu.Item>
+					{!hasThread && !isDraftFolder && (
+						<DropdownMenu.Item icon={<FileText size={16} />} onClick={onViewSource}>
+							{t("viewSource")}
+						</DropdownMenu.Item>
+					)}
+					<DropdownMenu.Separator />
+					<DropdownMenu.Item variant="danger" icon={<Trash2 size={16} />} onClick={onDelete}>
+						{isDraftFolder
+							? t("mail:discardDraft")
+							: inTrash
+								? t("mail:deleteForever")
+								: t("mail:moveToTrash")}
+					</DropdownMenu.Item>
+				</DropdownMenu.Content>
+			</DropdownMenu>
+			{navigation.total > 1 && (
+				<div className="mail-stepper ml-auto flex items-center">
+					<span aria-live="polite">
+						{navigation.position > 0 && `${navigation.position} / ${navigation.total}`}
+					</span>
+					<button
+						type="button"
+						title={t("previous")}
+						aria-label={t("previous")}
+						disabled={!navigation.previous || isSending}
+						onClick={navigation.previous}
+					>
+						<ChevronLeft size={18} />
+					</button>
+					<button
+						type="button"
+						title={t("next")}
+						aria-label={t("next")}
+						disabled={!navigation.next || isSending}
+						onClick={navigation.next}
+					>
+						<ChevronRight size={18} />
+					</button>
 				</div>
 			)}
+			<Dialog.Root open={moving} onOpenChange={setMoving}>
+				<Dialog size="sm" className="p-5">
+					<Dialog.Title>{t("moveToFolder")}</Dialog.Title>
+					<div className="mt-3 flex flex-col max-h-[55dvh] overflow-y-auto">
+						{moveToFolders.map((f) => (
+							<Button
+								key={f.id}
+								variant="ghost"
+								icon={<FolderIcon size={16} />}
+								onClick={() => {
+									setMoving(false);
+									onMove(f.id);
+								}}
+							>
+								<span className="truncate">
+									{Object.hasOwn(FOLDER_DISPLAY_NAMES, f.id)
+										? getFolderDisplayName(f.id, locale)
+										: f.name}
+								</span>
+							</Button>
+						))}
+					</div>
+					<div className="mt-3 flex justify-end">
+						<Button variant="secondary" onClick={() => setMoving(false)}>
+							{t("common:cancel")}
+						</Button>
+					</div>
+				</Dialog>
+			</Dialog.Root>
 		</div>
 	);
 }

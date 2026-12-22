@@ -113,12 +113,11 @@ export default function EmailIframe({ body, autoSize }: EmailIframeProps) {
 			? `<script>
 				function reportHeight() {
 					var h = document.body.scrollHeight;
-					if (h > 0) parent.postMessage({ __emailIframeHeight: true, height: h }, "*");
+					if (h > 0) parent.postMessage({ __emailIframeHeight: true, height: Math.min(h, 50000) }, "*");
 				}
 				reportHeight();
-				setTimeout(reportHeight, 50);
-				setTimeout(reportHeight, 150);
-				setTimeout(reportHeight, 400);
+				// Wrapping changes with the reading area and images can load late.
+				new ResizeObserver(reportHeight).observe(document.body);
 			<\/script>`
 			: "";
 
@@ -146,7 +145,7 @@ body {
 	margin: 0;
 	word-wrap: break-word;
 	overflow-wrap: break-word;
-	${autoSize ? "overflow: hidden;" : ""}
+	${autoSize ? "display: flow-root;" : ""}
 }
 [style*="position: fixed"], [style*="position:fixed"], [style*="position: absolute"], [style*="position:absolute"] {
 	position: relative !important;

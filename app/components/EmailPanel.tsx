@@ -14,12 +14,15 @@ import EmailPanelHeader from "~/components/email-panel/EmailPanelHeader";
 import EmailPanelToolbar from "~/components/email-panel/EmailPanelToolbar";
 import SingleMessageView from "~/components/email-panel/SingleMessageView";
 import ThreadMessage from "~/components/email-panel/ThreadMessage";
+import { replyRecipients } from "~/lib/reply-recipients";
 import { splitEmailList, toEmailListValue } from "~/lib/utils";
 import { buildEmailClipboardText, copyTextToClipboard } from "~/lib/copy-email";
 import api from "~/services/api";
 import { useDeleteEmail, useEmail, useMoveEmail, useReplyToEmail, useSendEmail, useThreadReplies, useUpdateEmail } from "~/queries/emails";
 import { useFolders } from "~/queries/folders";
 import { useMailbox } from "~/queries/mailboxes";
+import type { ReaderNavigation } from "~/hooks/useMailReader";
+import { ArrowLeft } from "lucide-react";
 import { useUIStore } from "~/hooks/useUIStore";
 import { isLocale } from "shared/i18n/config";
 import type { Email, Folder, Mailbox } from "~/types";
@@ -34,13 +37,13 @@ function EmailPanelSkeleton() {
 	);
 }
 
-export default function EmailPanel({ emailId }: { emailId: string }) {
+export default function EmailPanel({ emailId, navigation }: { emailId: string; navigation: ReaderNavigation }) {
 	const { t, i18n } = useTranslation("mailPanel");
 	// Copy payloads carry formatted dates, so they follow the active UI language
 	// like the rest of the panel.
 	const locale = isLocale(i18n.language) ? i18n.language : "en";
 	const { mailboxId, folder } = useParams<{ mailboxId: string; folder: string }>();
-	const { data: email } = useEmail(mailboxId, emailId) as { data?: Email };
+	const { data: email, isError } = useEmail(mailboxId, emailId);
 	const { data: threadRepliesRaw } = useThreadReplies(mailboxId, email?.thread_id) as {
 		data?: Email[];
 	};
@@ -53,13 +56,14 @@ export default function EmailPanel({ emailId }: { emailId: string }) {
 	const { data: currentMailbox } = useMailbox(mailboxId) as {
 		data?: Mailbox;
 	};
-	const { closePanel, startCompose } = useUIStore();
+	const { startCompose, isComposing } = useUIStore();
 	const toastManager = useKumoToastManager();
 	const [isSending, setIsSending] = useState(false);
 	const [sourceViewEmail, setSourceViewEmail] = useState<Email | null>(null);
 	const [expandedMessages, setExpandedMessages] = useState<Set<string>>(new Set());
 	const [previewImage, setPreviewImage] = useState<{ url: string; filename: string } | null>(null);
-	const isDraftFolder = folder === Folders.DRAFT;
+	const activeFolder = email?.folder_id ?? folder;
+	const isDraftFolder = activeFolder === Folders.DRAFT;
 
 	const threadReplies = useMemo(() => {
 		if (!threadRepliesRaw || !email) return [];
@@ -71,10 +75,9 @@ export default function EmailPanel({ emailId }: { emailId: string }) {
 		return [email, ...threadReplies].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 	}, [email, threadReplies]);
 
-	// Reset expanded state only when the selected email changes, not on every refetch.
-	// Using allMessages as a dependency would reset user expand/collapse state on background refetches.
-	const currentEmailId = email?.id;
-	useEffect(() => { if (allMessages.length > 1) setExpandedMessages(new Set([allMessages[0].id])); }, [currentEmailId]); // eslint-disable-line react-hooks/exhaustive-deps
+	// The toolbar operates on the selected message, including when search
+	// opens an older message and the rest of its thread arrives later.
+	useEffect(() => { setExpandedMessages(new Set([emailId])); }, [emailId]);
 
 	const toggleExpand = (msgId: string) => { setExpandedMessages((prev) => { const next = new Set(prev); if (next.has(msgId)) next.delete(msgId); else next.add(msgId); return next; }); };
 
@@ -84,21 +87,35 @@ export default function EmailPanel({ emailId }: { emailId: string }) {
 		return ids;
 	}, [allMessages, isDraftFolder, emailId]);
 
-	const lastReceivedMessage = useMemo(() => {
-		const ce = currentMailbox?.email;
-		const received = allMessages.filter((msg) => !draftMessageIds.has(msg.id) && msg.sender !== ce);
-		if (received.length > 0) return received[0];
-		const nonDrafts = allMessages.filter((msg) => !draftMessageIds.has(msg.id));
-		return nonDrafts.length > 0 ? nonDrafts[0] : email;
-	}, [allMessages, draftMessageIds, currentMailbox?.email, email]);
+	const moveToFolders = folders.filter((f) =>
+		f.id !== activeFolder && f.id !== Folders.DRAFT && f.id !== Folders.SENT && f.id !== Folders.TRASH
+	);
 
-	const moveToFolders = useMemo(() => { const cur = folder || email?.folder_id; return folders.filter((f) => f.id !== cur); }, [folders, folder, email?.folder_id]);
-
-	if (!email) return <EmailPanelSkeleton />;
+	if (!email) return (
+		<div>
+			{!isComposing && <div className="mail-toolbar flex items-center">
+				<button type="button" onClick={navigation.back} aria-label={t("editor:backToList")}><ArrowLeft size={19} /></button>
+			</div>}
+			{isError ? <p role="alert" className="p-6 text-kumo-subtle">{t("editor:loadFailed")}</p> : <EmailPanelSkeleton />}
+		</div>
+	);
 
 	const toggleStar = () => { if (mailboxId) updateEmail.mutate({ mailboxId, id: email.id, data: { starred: !email.starred } }); };
-	const handleMove = (folderId: string) => { if (mailboxId) { moveEmailMut.mutate({ mailboxId, id: email.id, folderId }); closePanel(); } };
-	const handleDelete = () => { if (mailboxId) { if (!window.confirm(t("desc.confirmDelete"))) return; deleteEmailMut.mutate({ mailboxId, id: email.id }); closePanel(); } };
+	const onSuccess = () => {
+		if (useUIStore.getState().selectedEmailId === emailId) navigation.back();
+	};
+	const onError = () => toastManager.add({ title: t("editor:actionFailed"), variant: "error" });
+	const handleMove = (folderId: string) => {
+		if (mailboxId) moveEmailMut.mutate({ mailboxId, id: emailId, folderId }, { onSuccess, onError });
+	};
+	const handleDelete = () => {
+		if (!mailboxId) return;
+		if (isDraftFolder) return handleDeleteDraft();
+		if (activeFolder !== Folders.TRASH) return handleMove(Folders.TRASH);
+		if (window.confirm(t("mail:deleteEmailDescription"))) {
+			deleteEmailMut.mutate({ mailboxId, id: emailId }, { onSuccess, onError });
+		}
+	};
 
 	// 正文渲染在沙箱 iframe（无 allow-same-origin）里，选区和 Ctrl+A 都是 per-document 的，
 	// 所以键盘永远只能拿到「iframe 里的正文」或「父页面的 UI」其中一个。这里把整封邮件
@@ -129,13 +146,17 @@ export default function EmailPanel({ emailId }: { emailId: string }) {
 		else { startCompose({ mode: "new", originalEmail: undefined, draftEmail: target }); }
 	};
 
-	const handleDeleteDraft = async (draftMsg?: Email) => {
+	const handleDeleteDraft = (draftMsg?: Email) => {
 		const target = draftMsg || email;
 		if (!mailboxId) return;
 		if (!window.confirm(t("desc.confirmDiscardDraft"))) return;
-		deleteEmailMut.mutate({ mailboxId, id: target.id });
-		toastManager.add({ title: t("desc.draftDiscarded") });
-		if (target.id === emailId) closePanel();
+		deleteEmailMut.mutate({ mailboxId, id: target.id }, {
+			onSuccess: () => {
+				toastManager.add({ title: t("desc.draftDiscarded") });
+				if (target.id === emailId) onSuccess();
+			},
+			onError,
+		});
 	};
 
 	const handleSendDraft = async (draftMsg?: Email) => {
@@ -162,7 +183,7 @@ export default function EmailPanel({ emailId }: { emailId: string }) {
 			if (originalEmail) await replyMut.mutateAsync({ mailboxId, emailId: originalEmail.id, email: emailData }); else await sendEmailMut.mutateAsync({ mailboxId, email: emailData });
 			await deleteEmailMut.mutateAsync({ mailboxId, id: target.id });
 			toastManager.add({ title: t("desc.emailSent") });
-			if (isDraftFolder) closePanel();
+			if (isDraftFolder) navigation.back();
 		} catch (err) {
 			const message = (err instanceof Error ? err.message : null) || t("desc.sendFailed");
 			toastManager.add({ title: message, variant: "error" });
@@ -170,25 +191,30 @@ export default function EmailPanel({ emailId }: { emailId: string }) {
 	};
 
 	const hasThread = allMessages.length > 1;
+	const recipients = replyRecipients(email, currentMailbox?.email ?? mailboxId, true);
+	const canReplyAll = recipients.to.length + recipients.cc.length > 1;
 
 	return (
 		<div className="flex flex-col h-full">
-			<EmailPanelToolbar
+			{!isComposing && <EmailPanelToolbar
+				key={email.id}
 				email={email}
-				mailboxId={mailboxId}
+				hasThread={hasThread}
+				canReplyAll={canReplyAll}
+				inTrash={activeFolder === Folders.TRASH}
 				isDraftFolder={isDraftFolder}
 				isSending={isSending}
 				moveToFolders={moveToFolders}
-				onBack={closePanel}
+				navigation={navigation}
 				onSendDraft={() => handleSendDraft()}
 				onEditDraft={() => handleEditDraft()}
 				onReply={() =>
-					startCompose({ mode: "reply", originalEmail: lastReceivedMessage })
+					startCompose({ mode: "reply", originalEmail: email })
 				}
 				onReplyAll={() =>
 					startCompose({
 						mode: "reply-all",
-						originalEmail: lastReceivedMessage,
+						originalEmail: email,
 					})
 				}
 				onForward={() => startCompose({ mode: "forward", originalEmail: email })}
@@ -206,10 +232,10 @@ export default function EmailPanel({ emailId }: { emailId: string }) {
 				onViewSource={() => setSourceViewEmail(email)}
 				onCopyAll={handleCopyAll}
 				onDelete={handleDelete}
-			/>
+			/>}
 
 			<EmailPanelHeader
-				subject={email.subject}
+				subject={email.subject || t("dashboard:noSubject")}
 				messageCount={allMessages.length}
 				showThreadCount={hasThread}
 			/>
@@ -226,6 +252,7 @@ export default function EmailPanel({ emailId }: { emailId: string }) {
 				{hasThread ? (
 					allMessages.map((msg, idx) => {
 						const isDraft = draftMessageIds.has(msg.id);
+						const showDraftActions = isDraft && msg.id !== email.id && !isComposing;
 						return (
 							<ThreadMessage
 								key={msg.id}
@@ -237,9 +264,9 @@ export default function EmailPanel({ emailId }: { emailId: string }) {
 								isSending={isDraft ? isSending : false}
 								isExpanded={expandedMessages.has(msg.id)}
 								onToggleExpand={() => toggleExpand(msg.id)}
-								onSendDraft={isDraft ? () => handleSendDraft(msg) : undefined}
-								onEditDraft={isDraft ? () => handleEditDraft(msg) : undefined}
-								onDeleteDraft={isDraft ? () => handleDeleteDraft(msg) : undefined}
+								onSendDraft={showDraftActions ? () => handleSendDraft(msg) : undefined}
+								onEditDraft={showDraftActions ? () => handleEditDraft(msg) : undefined}
+								onDeleteDraft={showDraftActions ? () => handleDeleteDraft(msg) : undefined}
 								onViewSource={() => setSourceViewEmail(msg)}
 								onPreviewImage={(url, filename) =>
 									setPreviewImage({ url, filename })

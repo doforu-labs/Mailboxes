@@ -11,7 +11,7 @@ import { useParams } from "react-router";
 import { useComposeForm } from "~/hooks/useComposeForm";
 import RichTextEditor from "./RichTextEditor";
 
-export default function ComposePanel() {
+export default function ComposePanel({ onSent }: { onSent?: () => void }) {
 	const { t } = useTranslation("compose");
 	const { mailboxId, folder } = useParams<{
 		mailboxId: string;
@@ -61,7 +61,7 @@ export default function ComposePanel() {
 			</div>
 
 			<form
-				onSubmit={(e) => handleSend(e, closePanel)}
+				onSubmit={(e) => handleSend(e, onSent ?? closePanel)}
 				className="flex flex-col flex-1 min-h-0 overflow-y-auto"
 			>
 				<div className="p-4 md:p-6 space-y-4">

@@ -12,6 +12,9 @@
 	"undo": "撤销",
 	"redo": "重做",
 	"urlPrompt": "网址",
+	"previous": "上一封",
+	"next": "下一封",
+	"loadFailed": "无法打开这封邮件，请返回列表重试。",
 	"backToList": "返回列表",
 	"edit": "编辑",
 	"reply": "回复",
@@ -21,8 +24,11 @@
 	"unstar": "取消星标",
 	"markAsUnread": "标为未读",
 	"markAsRead": "标为已读",
-	"copyAll": "复制全文（含主题和收发件人）",
-	"viewSource": "查看源代码",
+	"copyAll": "复制整封邮件",
+	"viewSource": "查看邮件标头",
 	"moveToFolder": "移动到文件夹",
-	"moveTo": "移动到"
+	"moveTo": "移动到",
+	"moreActions": "更多操作",
+	"copyThread": "复制整个会话",
+	"actionFailed": "操作失败，请重试。"
 }

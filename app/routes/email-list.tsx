@@ -4,11 +4,10 @@
 //     https://opensource.org/licenses/Apache-2.0
 // Modifications Copyright (c) 2026 Doforu, distributed under the AGPL-3.0-only (see LICENSE).
 
-import { Button, Dialog, Tooltip } from "@cloudflare/kumo";
+import { Button, Dialog, Tooltip, useKumoToastManager } from "@cloudflare/kumo";
 import {
 	Archive,
 	Reply,
-	RefreshCw,
 	MailOpen,
 	Mail,
 	File,
@@ -18,7 +17,6 @@ import {
 	Trash2,
 	Inbox,
 } from "lucide-react";
-import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
@@ -28,15 +26,16 @@ import { Folders, getFolderDisplayName, FOLDER_DISPLAY_NAMES } from "shared/fold
 import type { Locale } from "shared/i18n/types";
 import { formatParticipantLabel } from "shared/participants";
 import { formatListDate } from "shared/dates";
-import MailboxSplitView from "~/components/MailboxSplitView";
+import MailboxView from "~/components/MailboxSplitView";
+import { useMailReader } from "~/hooks/useMailReader";
 import { getSnippetText } from "~/lib/utils";
-import { useDeleteEmail, useEmails, useMarkThreadRead, useUpdateEmail } from "~/queries/emails";
+import { useDeleteEmail, useMoveEmail, useEmails, useMarkThreadRead, useUpdateEmail } from "~/queries/emails";
 import { useFolders } from "~/queries/folders";
-import { queryKeys } from "~/queries/keys";
 import { useUIStore } from "~/hooks/useUIStore";
 import type { Email } from "~/types";
 
 const PAGE_SIZE = 25;
+const REFRESH_INTERVAL_MS = 30_000;
 
 const FOLDER_EMPTY_STATES: Record<
 	string,
@@ -134,15 +133,18 @@ export default function EmailListRoute() {
 		mailboxId: string;
 		folder: string;
 	}>();
-	const { selectedEmailId, isComposing, selectEmail, closePanel, startCompose } = useUIStore();
+	const { closePanel, startCompose } = useUIStore();
 	const [page, setPage] = useState(1);
 	const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
 	const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
-	const queryClient = useQueryClient();
 	const updateEmail = useUpdateEmail();
 	const markThreadRead = useMarkThreadRead();
 	const deleteEmail = useDeleteEmail();
+	const moveEmail = useMoveEmail();
+	const toastManager = useKumoToastManager();
+	const permanent = folder === Folders.TRASH || folder === Folders.DRAFT;
+	const deleteLabel = folder === Folders.DRAFT ? t("discardDraft") : permanent ? t("deleteForever") : t("moveToTrash");
 
 	const params = useMemo(
 		() => ({
@@ -153,14 +155,14 @@ export default function EmailListRoute() {
 		[folder, page],
 	);
 
-	const { data: emailData, isFetching: isRefreshing } = useEmails(mailboxId, params, {
-		refetchInterval: 30_000,
+	const { data: emailData, isFetching: isRefreshing, isLoading } = useEmails(mailboxId, params, {
+		refetchInterval: REFRESH_INTERVAL_MS,
 	});
 
 	const emails = emailData?.emails ?? [];
 	const totalCount = emailData?.totalCount ?? 0;
 
-	const { data: folders = [] } = useFolders(mailboxId);
+	const { data: folders = [] } = useFolders(mailboxId, REFRESH_INTERVAL_MS);
 
 	const folderName = useMemo(() => {
 		if (folder && Object.hasOwn(FOLDER_DISPLAY_NAMES, folder))
@@ -173,17 +175,16 @@ export default function EmailListRoute() {
 	}, [folders, folder, locale]);
 
 	// Track folder identity to detect folder changes vs page changes
-	const prevFolderRef = useRef<string | undefined>(undefined);
+	const prevFolderRef = useRef(`${mailboxId}/${folder}`);
 
 	useEffect(() => {
 		const folderChanged = prevFolderRef.current !== `${mailboxId}/${folder}`;
 		prevFolderRef.current = `${mailboxId}/${folder}`;
 
 		if (folderChanged) {
-			closePanel();
 			setPage(1);
 		}
-	}, [mailboxId, folder, closePanel]);
+	}, [mailboxId, folder]);
 
 	const toggleStar = (e: React.MouseEvent, email: Email) => {
 		e.preventDefault();
@@ -205,20 +206,18 @@ export default function EmailListRoute() {
 
 	const confirmDelete = () => {
 		if (mailboxId && pendingDeleteId) {
-			deleteEmail.mutate({ mailboxId, id: pendingDeleteId });
-			if (selectedEmailId === pendingDeleteId) closePanel();
+			const callbacks = {
+				onSuccess: () => {
+					if (useUIStore.getState().selectedEmailId === pendingDeleteId) closePanel();
+				},
+				onError: () => { toastManager.add({ title: t("editor:actionFailed"), variant: "error" }); },
+			};
+			const target = { mailboxId, id: pendingDeleteId };
+			if (permanent) deleteEmail.mutate(target, callbacks);
+			else moveEmail.mutate({ ...target, folderId: Folders.TRASH }, callbacks);
 		}
 		setDeleteConfirmOpen(false);
 		setPendingDeleteId(null);
-	};
-
-	const handleRefresh = () => {
-		if (mailboxId) {
-			queryClient.invalidateQueries({ queryKey: ["emails", mailboxId] });
-			queryClient.invalidateQueries({
-				queryKey: queryKeys.folders.list(mailboxId),
-			});
-		}
 	};
 
 	// Thread-aware helpers
@@ -229,8 +228,7 @@ export default function EmailListRoute() {
 		return !email.read;
 	};
 
-	const handleRowClick = (email: Email) => {
-		selectEmail(email.id);
+	const markRead = (email: Email) => {
 		if (mailboxId && hasUnread(email)) {
 			if (email.thread_id && email.thread_count && email.thread_count > 1) {
 				markThreadRead.mutate({
@@ -247,6 +245,10 @@ export default function EmailListRoute() {
 		}
 	};
 
+	const { selectedEmailId, isComposing, openEmail, navigation } = useMailReader({
+		items: emails, page, setPage, total: totalCount, perPage: PAGE_SIZE, markRead, loading: isLoading,
+	});
+
 	// Prefer the From display name (e.g. "GitHub") over the address local-part
 	// (e.g. "noreply"), matching the behaviour of mainstream mail clients.
 	const formatParticipants = (email: Email): string =>
@@ -256,27 +258,14 @@ export default function EmailListRoute() {
 		});
 
 	return (
-		<MailboxSplitView selectedEmailId={selectedEmailId} isComposing={isComposing}>
+		<MailboxView selectedEmailId={selectedEmailId} isComposing={isComposing} navigation={navigation}>
 			{/* Folder header */}
 			<div className="mail-heading">
 				<h1 className="truncate">{folderName}</h1>
 				{folder === Folders.INBOX && <PaperPlane />}
-				<div className="flex items-center gap-2 ml-auto shrink-0">
-					{totalCount > 0 && (
-						<span className="mail-total">{t("conversations", { count: totalCount })}</span>
-					)}
-					<Tooltip content={isRefreshing ? t("refreshing") : t("refresh")} side="bottom" asChild>
-						<Button
-							variant="ghost"
-							shape="square"
-							size="sm"
-							icon={<RefreshCw size={16} className={isRefreshing ? "animate-spin" : ""} />}
-							onClick={handleRefresh}
-							disabled={isRefreshing}
-							aria-label={t("refresh")}
-						/>
-					</Tooltip>
-				</div>
+				{totalCount > 0 && (
+					<span className="mail-total shrink-0">{t("conversations", { count: totalCount })}</span>
+				)}
 			</div>
 
 			{/* Email rows */}
@@ -295,14 +284,14 @@ export default function EmailListRoute() {
 									key={email.id}
 									role="button"
 									tabIndex={0}
-									onClick={() => handleRowClick(email)}
+									onClick={() => openEmail(email)}
 									onKeyDown={(e) => {
 										if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
 											e.preventDefault();
-											handleRowClick(email);
+											openEmail(email);
 										}
 									}}
-									className="mail-row"
+									className="mail-row" data-email-id={email.id}
 									data-selected={isSelected || undefined}
 									data-unread={unread || undefined}
 								>
@@ -397,14 +386,14 @@ export default function EmailListRoute() {
 													aria-label={email.read ? t("markUnread") : t("markRead")}
 												/>
 											</Tooltip>
-											<Tooltip content={t("delete")} asChild>
+											<Tooltip content={deleteLabel} asChild>
 												<Button
 													variant="ghost"
 													shape="square"
 													size="sm"
 													icon={<Trash2 size={16} />}
 													onClick={(e) => handleDelete(e, email.id)}
-													aria-label={t("delete")}
+													aria-label={deleteLabel}
 												/>
 											</Tooltip>
 										</div>
@@ -430,9 +419,9 @@ export default function EmailListRoute() {
 			>
 				<Dialog size="sm" className="p-6">
 					<Dialog.Title className="text-base font-semibold mb-1">
-						{t("deleteEmailTitle")}
+						{deleteLabel}
 					</Dialog.Title>
-					<p className="text-sm text-kumo-subtle mb-5">{t("deleteEmailDescription")}</p>
+					<p className="text-sm text-kumo-subtle mb-5">{permanent ? t("deleteEmailDescription") : t("trashConfirm")}</p>
 					<div className="flex justify-end gap-2">
 						<Dialog.Close
 							render={(props) => (
@@ -442,13 +431,13 @@ export default function EmailListRoute() {
 							)}
 						/>
 						<Button variant="destructive" size="sm" onClick={confirmDelete}>
-							{t("delete")}
+							{deleteLabel}
 						</Button>
 					</div>
 				</Dialog>
 			</Dialog.Root>
 
 			<MailPagination page={page} setPage={setPage} perPage={PAGE_SIZE} totalCount={totalCount} />
-		</MailboxSplitView>
+		</MailboxView>
 	);
 }

@@ -251,7 +251,7 @@ export default function Sidebar() {
 				)}
 			</nav>
 
-			<div className="flex md:hidden px-3 pt-4">
+			<div className="mail-language flex px-3 pt-4">
 				<LanguageSwitcher />
 			</div>
 

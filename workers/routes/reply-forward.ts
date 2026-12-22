@@ -54,6 +54,10 @@ function replyT(c: AppContext) {
 	}) as ReturnType<typeof getBackendT>;
 }
 
+function addressLine(value?: string | string[]) {
+	return Array.isArray(value) ? value.join(", ") : value || null;
+}
+
 export async function handleReplyEmail(c: AppContext) {
 	const t = replyT(c);
 	try {
@@ -68,7 +72,7 @@ export async function handleReplyEmail(c: AppContext) {
 		}
 
 		const body = ReplyBodySchema.parse(rawBody);
-		const { body: bodyContent, html, text, attachments } = body;
+		const { to: rawTo, cc, bcc, body: bodyContent, html, text, attachments } = body;
 		const resolvedHtml = html || bodyContent || text || "";
 		const resolvedText = text || undefined;
 
@@ -86,14 +90,14 @@ export async function handleReplyEmail(c: AppContext) {
 		}
 
 		// Derive reply fields from the original email
-		const to = originalEmail.sender ? [originalEmail.sender] : [];
+		const to = rawTo ?? (originalEmail.sender ? [originalEmail.sender] : []);
 		const from = mailboxId;
 		// Subject prefixes are part of the outgoing RFC 5322 header, read in the
 		// recipient's mail client — not UI copy. They stay English ("Re:"/"Fwd:")
 		// so threading works across all mail clients and languages.
-		const subject = originalEmail.subject
+		const subject = body.subject ?? (originalEmail.subject
 			? `Re: ${originalEmail.subject}`
-			: "Re: (no subject)";
+			: "Re: (no subject)");
 
 		const { originalMsgId, references, threadId: thread_id } = buildReferencesChain(originalEmail);
 
@@ -127,6 +131,8 @@ export async function handleReplyEmail(c: AppContext) {
 				sender: fromEmail,
 				sender_name: null, // replies are sent from the mailbox itself
 				recipient: toStr,
+				cc: addressLine(cc),
+				bcc: addressLine(bcc),
 				date: new Date().toISOString(),
 				body: resolvedHtml,
 				in_reply_to: originalMsgId,
@@ -136,6 +142,7 @@ export async function handleReplyEmail(c: AppContext) {
 				raw_headers: JSON.stringify([
 					{ key: "from", value: from },
 					{ key: "to", value: Array.isArray(to) ? to.join(", ") : to },
+					...(cc ? [{ key: "cc", value: addressLine(cc) }] : []),
 					{ key: "subject", value: subject },
 					{ key: "date", value: new Date().toISOString() },
 					{ key: "message-id", value: `<${outgoingMessageId}>` },
@@ -152,6 +159,8 @@ export async function handleReplyEmail(c: AppContext) {
 		try {
 			await sendEmailFromMailbox(c.env.BUCKET, mailboxId, {
 				to,
+				cc,
+				bcc,
 				from,
 				subject,
 				html: resolvedHtml || undefined,
@@ -199,7 +208,7 @@ export async function handleForwardEmail(c: AppContext) {
 		}
 
 		const body = ForwardBodySchema.parse(rawBody);
-		const { to: rawTo, body: bodyContent, html, text, attachments } = body;
+		const { to: rawTo, cc, bcc, body: bodyContent, html, text, attachments } = body;
 		const resolvedHtml = html || bodyContent || text || "";
 		const resolvedText = text || undefined;
 
@@ -214,9 +223,9 @@ export async function handleForwardEmail(c: AppContext) {
 		// Subject prefixes are part of the outgoing RFC 5322 header, read in the
 		// recipient's mail client — not UI copy. They stay English ("Fwd:")
 		// so threading works across all mail clients and languages.
-		const subject = rawOriginal.subject
+		const subject = body.subject ?? (rawOriginal.subject
 			? `Fwd: ${rawOriginal.subject}`
-			: "Fwd: (no subject)";
+			: "Fwd: (no subject)");
 
 		// Fill to from original email if not provided
 		const to: string[] = rawTo
@@ -255,10 +264,8 @@ export async function handleForwardEmail(c: AppContext) {
 				sender: fromEmail,
 				sender_name: null, // forwards are sent from the mailbox itself
 				recipient: toStr,
-				// NOTE: ForwardBodySchema has no cc/bcc, so the old expressions were
-				// always `undefined` -> NULL. Kept as explicit NULLs (unchanged runtime).
-				cc: null,
-				bcc: null,
+				cc: addressLine(cc),
+				bcc: addressLine(bcc),
 				date: new Date().toISOString(),
 				body: resolvedHtml,
 				in_reply_to: null,
@@ -268,6 +275,7 @@ export async function handleForwardEmail(c: AppContext) {
 				raw_headers: JSON.stringify([
 					{ key: "from", value: from },
 					{ key: "to", value: to.join(", ") },
+					...(cc ? [{ key: "cc", value: addressLine(cc) }] : []),
 					{ key: "subject", value: subject },
 					{ key: "date", value: new Date().toISOString() },
 					{ key: "message-id", value: `<${outgoingMessageId}>` },
@@ -280,8 +288,8 @@ export async function handleForwardEmail(c: AppContext) {
 		try {
 			await sendEmailFromMailbox(c.env.BUCKET, mailboxId, {
 				to,
-				// ForwardBodySchema exposes no cc/bcc; the old shorthand spread
-				// `undefined` into the params object (a no-op for sendEmail).
+				cc,
+				bcc,
 				from,
 				subject,
 				html: resolvedHtml || undefined,

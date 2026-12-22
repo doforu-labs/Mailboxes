@@ -76,7 +76,7 @@ export default function ThreadMessage({
 				<button
 					type="button"
 					onClick={onToggleExpand}
-					className="w-full flex items-center gap-3 px-4 py-3 hover:bg-kumo-tint rounded-lg text-left"
+					className="w-full flex items-center gap-2.5 px-4 md:px-6 py-3 hover:bg-kumo-tint rounded-lg text-left"
 				>
 					<Avatar isDraft={isDraft} isSelf={isSelf} sender={formatSenderFull(email.sender_name, email.sender)} />
 					<div className="flex-1 min-w-0">
@@ -132,14 +132,14 @@ export default function ThreadMessage({
 							{formatShortDate(email.date, locale)}
 						</span>
 						{onViewSource && (
-							<Tooltip content={t("message.viewSource")} side="bottom" asChild>
+							<Tooltip content={t("editor:viewSource")} side="bottom" asChild>
 								<Button
 									variant="ghost"
 									shape="square"
 									size="sm"
 									icon={<Code size={14} />}
 									onClick={onViewSource}
-									aria-label={t("message.viewSource")}
+									aria-label={t("editor:viewSource")}
 									className="transition-opacity !h-6 !w-6"
 								/>
 							</Tooltip>
@@ -158,7 +158,7 @@ export default function ThreadMessage({
 					</div>
 				</div>
 
-				<div className="md:ml-[42px]">
+				<div className="mail-body">
 					<EmailIframe
 						body={rewriteInlineImages(
 							email.body || "",
@@ -171,7 +171,7 @@ export default function ThreadMessage({
 				</div>
 
 				{isDraft && (onSendDraft || onEditDraft || onDeleteDraft) && (
-					<div className="flex gap-2 mt-3 md:ml-[42px]">
+					<div className="flex gap-2 mt-3 mail-body">
 						{onSendDraft && (
 							<Button
 								variant="primary"
@@ -214,7 +214,7 @@ export default function ThreadMessage({
 					emailId={email.id}
 					attachments={email.attachments}
 					onPreviewImage={onPreviewImage}
-					className="mt-3 md:ml-[42px]"
+					className="mt-3 mail-body"
 				/>
 			</div>
 		</div>

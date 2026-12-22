@@ -11,14 +11,14 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { SenderAvatar } from "~/components/MailVisuals";
 import MailPagination from "~/components/MailPagination";
-import MailboxSplitView from "~/components/MailboxSplitView";
+import MailboxView from "~/components/MailboxSplitView";
+import { useMailReader } from "~/hooks/useMailReader";
 import { formatSenderLabel } from "shared/participants";
 import { getFolderDisplayName } from "shared/folders";
 import type { Locale } from "shared/i18n/types";
 import { formatListDate, getSnippetText } from "~/lib/utils";
 import { useUpdateEmail } from "~/queries/emails";
 import { useSearchEmails, SEARCH_PAGE_SIZE } from "~/queries/search";
-import { useUIStore } from "~/hooks/useUIStore";
 import type { Email } from "~/types";
 
 function highlightTerms(text: string, query: string): React.ReactNode {
@@ -43,7 +43,6 @@ export default function SearchResultsRoute() {
 	const { mailboxId } = useParams<{ mailboxId: string }>();
 	const [searchParams] = useSearchParams();
 	const navigate = useNavigate();
-	const { selectedEmailId, isComposing, selectEmail, closePanel } = useUIStore();
 	const updateEmail = useUpdateEmail();
 	const urlQuery = searchParams.get("q") || "";
 	const [page, setPage] = useState(1);
@@ -62,8 +61,7 @@ export default function SearchResultsRoute() {
 
 		prevSearchKeyRef.current = searchKey;
 		setPage(1);
-		closePanel();
-	}, [closePanel, searchChanged, searchKey]);
+	}, [searchChanged, searchKey]);
 
 	const { data: searchData, isLoading } = useSearchEmails(
 		mailboxId,
@@ -74,18 +72,25 @@ export default function SearchResultsRoute() {
 	const totalCount = searchData?.totalCount ?? 0;
 
 
-	const handleRowClick = (email: Email) => { selectEmail(email.id); if (!email.read && mailboxId) updateEmail.mutate({ mailboxId, id: email.id, data: { read: true } }); };
+	const { selectedEmailId, isComposing, openEmail, navigation } = useMailReader({
+		items: results, page: currentPage, setPage, total: totalCount, perPage: SEARCH_PAGE_SIZE,
+		loading: isLoading,
+		markRead: (email) => {
+			if (!email.read && mailboxId) updateEmail.mutate({ mailboxId, id: email.id, data: { read: true } });
+		},
+	});
 	const folderDisplayName = (name: string | null | undefined): string => { if (!name) return ""; return getFolderDisplayName(name, locale); };
 
 	return (
-		<MailboxSplitView
+		<MailboxView
+			navigation={navigation}
 			selectedEmailId={selectedEmailId}
 			isComposing={isComposing}
 		>
 			<>
 				<div className="mail-heading">
 					<Tooltip content={t("backToInbox")} side="bottom" asChild><Button variant="ghost" shape="square" size="sm" icon={<ArrowLeft size={18} />} onClick={() => navigate(`/mailbox/${mailboxId}/emails/inbox`)} aria-label={t("backToInbox")} /></Tooltip>
-					<div className="min-w-0 flex-1"><h1 className="text-lg font-semibold text-kumo-default truncate">{t("searchResults")}</h1>{!isLoading && <span className="text-sm text-kumo-subtle">{urlQuery ? t("resultsFor", { count: totalCount, query: urlQuery }) : t("resultsForNoQuery", { count: totalCount })}</span>}</div>
+					<div className="min-w-0 flex-1"><h1 className="text-lg font-semibold text-kumo-default truncate">{t("searchResults")}</h1>{!isLoading && <span className="block truncate text-sm text-kumo-subtle">{urlQuery ? t("resultsFor", { count: totalCount, query: urlQuery }) : t("resultsForNoQuery", { count: totalCount })}</span>}</div>
 				</div>
 				<div className="mail-scroll flex-1 overflow-y-auto">
 					{isLoading ? <div className="flex justify-center py-16"><Loader size="lg" /></div> : results.length === 0 ? (
@@ -101,7 +106,7 @@ export default function SearchResultsRoute() {
 							const snippet = getSnippetText(email.snippet, 120);
 							const folderName = (email as Email & { folder_name?: string }).folder_name;
 							return (
-								<div key={email.id} role="button" tabIndex={0} onClick={() => handleRowClick(email)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); handleRowClick(email); } }} className="mail-row" data-selected={isSelected||undefined} data-unread={!email.read||undefined}>
+								<div key={email.id} role="button" tabIndex={0} onClick={() => openEmail(email)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openEmail(email); } }} className="mail-row" data-email-id={email.id} data-selected={isSelected||undefined} data-unread={!email.read||undefined}>
                                     <SenderAvatar label={formatSenderLabel(email.sender_name,email.sender)} unread={!email.read} />
                                     <div className="min-w-0 flex-1">
 										<div className="flex items-center gap-2"><span className="mail-sender truncate">{highlightTerms(formatSenderLabel(email.sender_name, email.sender), urlQuery)}</span>{folderName && <Badge variant="outline">{folderDisplayName(folderName)}</Badge>}<span className="text-sm text-kumo-subtle shrink-0 ml-auto">{formatListDate(email.date, locale)}</span></div>
@@ -115,6 +120,6 @@ export default function SearchResultsRoute() {
 				</div>
 				<MailPagination page={currentPage} setPage={setPage} perPage={SEARCH_PAGE_SIZE} totalCount={totalCount}/>
 			</>
-		</MailboxSplitView>
+		</MailboxView>
 	);
 }

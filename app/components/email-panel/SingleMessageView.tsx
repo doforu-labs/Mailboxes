@@ -29,12 +29,12 @@ export default function SingleMessageView({
 	// Follow the active UI language so the detail header matches the list.
 	const locale = isLocale(i18n.language) ? i18n.language : "en";
 	return (
-		<div className="flex flex-col h-full">
-			<div className="px-4 py-4 border-b border-kumo-line md:px-6">
+		<div className="px-4 py-4 md:px-6">
+			<div className="mb-4">
 				<div className="mail-message-meta flex items-center justify-between gap-3">
 					<div className="flex items-center gap-2.5 min-w-0">
 						<SenderAvatar label={formatSenderFull(email.sender_name, email.sender)} />
-                        <div className="min-w-0">
+						<div className="min-w-0">
 							<div className="text-sm font-medium text-kumo-default truncate">
 								{formatSenderFull(email.sender_name, email.sender)}
 							</div>
@@ -51,25 +51,28 @@ export default function SingleMessageView({
 				</div>
 			</div>
 
-			<div className="flex-1 min-h-0">
-				<EmailIframe
-					body={rewriteInlineImages(
-						email.body || "",
-						mailboxId || "",
-						email.id,
-						email.attachments,
-					)}
+			<div className="mail-body">
+				{email.body && (
+					<EmailIframe
+						autoSize
+						body={rewriteInlineImages(
+							email.body || "",
+							mailboxId || "",
+							email.id,
+							email.attachments,
+						)}
+					/>
+				)}
+
+				<EmailAttachmentList
+					mailboxId={mailboxId}
+					emailId={email.id}
+					attachments={email.attachments}
+					onPreviewImage={onPreviewImage}
+					className="mt-6 pt-4 border-t border-kumo-line"
+					showHeading
 				/>
 			</div>
-
-			<EmailAttachmentList
-				mailboxId={mailboxId}
-				emailId={email.id}
-				attachments={email.attachments}
-				onPreviewImage={onPreviewImage}
-				className="px-4 py-3 border-t border-kumo-line shrink-0 md:px-6"
-				showHeading
-			/>
 		</div>
 	);
 }
