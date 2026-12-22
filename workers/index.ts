@@ -17,6 +17,7 @@ import {
 	generateMessageId,
 	buildThreadingHeaders,
 	listMailboxes,
+	mailboxMetadata,
 } from "./lib/email-helpers";
 import { SendEmailRequestSchema } from "./lib/schemas";
 import { handleReplyEmail, handleForwardEmail } from "./routes/reply-forward";
@@ -301,7 +302,7 @@ function stripHtmlForSnippet(raw: string): string {
 }
 
 app.get("/api/v1/mailboxes", async (c) => {
-	const allMailboxes = await listMailboxes(c.env.BUCKET);
+	const allMailboxes = await listMailboxes(c.env.BUCKET, true);
 	const mailboxIds = allMailboxes.map((m) => m.id);
 
 	// Query unread counts and latest emails from D1 in parallel
@@ -315,7 +316,7 @@ app.get("/api/v1/mailboxes", async (c) => {
 		const rawSnippet = latest?.snippet;
 		return {
 			...m,
-			name: m.id,
+			name: m.name || m.id,
 			unread_count: unreadMap.get(m.id) ?? 0,
 			latest_subject: latest?.subject ?? null,
 			latest_sender: latest?.sender ?? null,
@@ -346,7 +347,7 @@ app.post("/api/v1/mailboxes", async (c) => {
 	if (await c.env.BUCKET.head(key)) return c.json({ error: t("api:mailboxAlreadyExists") }, 409);
 	const defaultSettings = { fromName: name, forwarding: { enabled: false, email: "" }, signature: { enabled: false, text: "" } };
 	const finalSettings = { ...defaultSettings, ...settings, created_at: new Date().toISOString() };
-	await c.env.BUCKET.put(key, JSON.stringify(finalSettings));
+	await c.env.BUCKET.put(key, JSON.stringify(finalSettings), mailboxMetadata(finalSettings.fromName));
 	await db.initMailboxFolders(c.env.DB, email);
 	return c.json({ id: email, email, name, settings: finalSettings }, 201);
 });
@@ -693,7 +694,7 @@ app.put("/api/v1/mailboxes/:mailboxId", async (c) => {
 	const { settings } = (await c.req.json()) as { settings: Record<string, unknown> };
 	const key = `mailboxes/${mailboxId}.json`;
 	if (!(await c.env.BUCKET.head(key))) return c.json({ error: c.get("t")("api:notFound") }, 404);
-	await c.env.BUCKET.put(key, JSON.stringify(settings));
+	await c.env.BUCKET.put(key, JSON.stringify(settings), mailboxMetadata(settings?.fromName));
 	return c.json({ id: mailboxId, name: mailboxId, email: mailboxId, settings });
 });
 

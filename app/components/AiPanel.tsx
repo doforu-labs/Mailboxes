@@ -182,7 +182,7 @@ export default function AiPanel() {
 	if (!isAiPanelOpen) return null;
 
 	return (
-		<div className="w-80 border-l border-kumo-line bg-kumo-base flex flex-col h-full">
+		<div className="mail-ai w-80 border-l border-kumo-line bg-kumo-base flex flex-col h-full">
 			{/* Header */}
 			<div className="flex items-center justify-between px-3 py-2.5 border-b border-kumo-line">
 				<div className="flex items-center gap-2">
@@ -230,9 +230,9 @@ export default function AiPanel() {
 							className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
 						>
 							<div
-								className={`max-w-[85%] rounded-lg px-3 py-2 text-sm ${
+								className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${
 									msg.role === "user"
-										? "bg-kumo-brand text-white"
+										? "mail-bubble"
 										: "bg-kumo-tint text-kumo-default"
 								}`}
 							>
@@ -272,10 +272,11 @@ export default function AiPanel() {
 						}
 						placeholder={t("inputPlaceholder")}
 						disabled={loading}
-						className="flex-1 px-3 py-2 text-sm rounded-lg border border-kumo-line bg-kumo-control focus:outline-none focus:ring-2 focus:ring-kumo-brand disabled:opacity-50"
+						className="flex-1 min-w-0 px-3 py-2 text-sm rounded-full border border-kumo-line bg-kumo-control focus:outline-none focus:ring-2 focus:ring-kumo-brand disabled:opacity-50"
 					/>
 					<Button
-						variant="primary"
+						variant="secondary"
+						className="mail-primary"
 						shape="square"
 						size="sm"
 						icon={

@@ -42,7 +42,7 @@ export default function ComposePanel() {
 	} = useComposeForm(mailboxId, folder);
 
 	return (
-		<div className="flex flex-col h-full bg-kumo-base">
+		<div className="mail-compose flex flex-col h-full bg-kumo-base">
 			<div className="flex items-center justify-between px-4 py-2 border-b border-kumo-line shrink-0 md:px-6">
 				<h2 className="text-base font-semibold text-kumo-default">
 					{formTitle}
@@ -73,7 +73,7 @@ export default function ComposePanel() {
 								{t("fields.to")}
 							</label>
 							<div className="flex-1 flex items-center gap-2 min-w-0">
-								<Input
+								<Input className="w-full min-w-0"
 									type="text"
 									placeholder={t("placeholder.recipientSingle")}
 									size="sm"
@@ -99,7 +99,7 @@ export default function ComposePanel() {
 									{t("fields.cc")}
 								</label>
 								<div className="flex-1">
-									<Input
+									<Input className="w-full min-w-0"
 										type="text"
 										size="sm"
 										value={cc}
@@ -116,7 +116,7 @@ export default function ComposePanel() {
 									{t("fields.bcc")}
 								</label>
 								<div className="flex-1">
-									<Input
+									<Input className="w-full min-w-0"
 										type="text"
 										size="sm"
 										value={bcc}
@@ -132,7 +132,7 @@ export default function ComposePanel() {
 								{t("fields.subject")}
 							</label>
 							<div className="flex-1">
-								<Input
+								<Input className="w-full min-w-0"
 									type="text"
 									placeholder={t("placeholder.subject")}
 									size="sm"
@@ -144,7 +144,7 @@ export default function ComposePanel() {
 						</div>
 					</div>
 
-					<div className="border border-kumo-line rounded-md overflow-hidden bg-kumo-base">
+					<div className="mail-editor border border-kumo-line rounded-2xl overflow-hidden bg-kumo-base">
 						<RichTextEditor
 							value={body}
 							onChange={setBody}
@@ -153,7 +153,7 @@ export default function ComposePanel() {
 				</div>
 
 				{/* Footer actions */}
-				<div className="mt-auto px-4 py-3 border-t border-kumo-line bg-kumo-fill/30 shrink-0 md:px-6">
+				<div className="mail-compose-actions mt-auto px-4 py-3 border-t border-kumo-line shrink-0 md:px-6">
 					<div className="flex items-center justify-between">
 						<Button type="button" variant="ghost" size="sm" onClick={closeCompose} disabled={isSending}>
 							{t("actions.discard")}
@@ -172,7 +172,8 @@ export default function ComposePanel() {
 							</Button>
 							<Button
 								type="submit"
-								variant="primary"
+								variant="secondary"
+								className="mail-primary"
 								size="sm"
 								loading={isSending}
 								disabled={isSavingDraft || isSending}

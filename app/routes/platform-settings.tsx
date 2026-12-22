@@ -172,7 +172,7 @@ export default function SettingsRoute() {
 				</div>
 
 				{/* Domain Management */}
-				<div className="mb-6">
+				<div id="domains" className="mb-6 scroll-mt-6">
 					<h2 className="text-sm font-semibold text-kumo-default mb-3">{t("domainsTitle")}</h2>
 					<DomainsSection />
 				</div>

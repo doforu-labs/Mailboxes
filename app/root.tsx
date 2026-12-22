@@ -98,9 +98,8 @@ export function loader({ context }: Route.LoaderArgs) {
 }
 
 /**
- * [language-switcher-placement] Floating language switcher for every route
- * that does NOT render the mailbox `<Header />` (which owns its own switcher,
- * see app/components/Header.tsx).
+ * [language-switcher-placement] Floating language switcher for routes without a
+ * language picker in the dashboard sidebar or mailbox header.
  *
  * Rendered as a sibling of `AuthGate` *inside* `<Toasty>` so it
  *   - is part of the SSR document (visible to `curl`), rather than appearing
@@ -113,8 +112,8 @@ export function loader({ context }: Route.LoaderArgs) {
  */
 function FloatingLanguageSwitcher() {
 	const location = useLocation();
-	// `/mailbox/*` already has the switcher inside `Header`.
-	if (location.pathname.startsWith("/mailbox/")) return null;
+	// The dashboard sidebar and mailbox header have their own switchers.
+	if (location.pathname === "/" || location.pathname.startsWith("/mailbox/")) return null;
 	return (
 		<div className="fixed top-3 right-3 z-40">
 			<LanguageSwitcher />

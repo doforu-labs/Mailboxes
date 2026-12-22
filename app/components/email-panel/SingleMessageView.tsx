@@ -4,6 +4,7 @@
 //     https://opensource.org/licenses/Apache-2.0
 // Modifications Copyright (c) 2026 Doforu, distributed under the AGPL-3.0-only (see LICENSE).
 
+import { SenderAvatar } from "../MailVisuals";
 import EmailAttachmentList from "~/components/EmailAttachmentList";
 import EmailIframe from "~/components/EmailIframe";
 import MessageAddressLines from "~/components/email-panel/MessageAddressLines";
@@ -30,12 +31,10 @@ export default function SingleMessageView({
 	return (
 		<div className="flex flex-col h-full">
 			<div className="px-4 py-4 border-b border-kumo-line md:px-6">
-				<div className="flex items-center justify-between gap-3">
+				<div className="mail-message-meta flex items-center justify-between gap-3">
 					<div className="flex items-center gap-2.5 min-w-0">
-						<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-kumo-fill text-xs font-bold text-kumo-default">
-							{formatSenderFull(email.sender_name, email.sender).charAt(0).toUpperCase()}
-						</div>
-						<div className="min-w-0">
+						<SenderAvatar label={formatSenderFull(email.sender_name, email.sender)} />
+                        <div className="min-w-0">
 							<div className="text-sm font-medium text-kumo-default truncate">
 								{formatSenderFull(email.sender_name, email.sender)}
 							</div>

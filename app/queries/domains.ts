@@ -44,6 +44,7 @@ export function useSetCatchAll() {
 		mutationFn: ({ domainId, catchAllMailbox }: { domainId: string; catchAllMailbox: string | null }) =>
 			api.domains.setCatchAll(domainId, catchAllMailbox),
 		onSuccess: () => {
+			qc.invalidateQueries({ queryKey: queryKeys.mailboxes.all });
 			qc.invalidateQueries({ queryKey: queryKeys.domains.all });
 		},
 	});

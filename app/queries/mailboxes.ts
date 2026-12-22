@@ -13,6 +13,7 @@ export function useMailboxes() {
 		queryKey: queryKeys.mailboxes.all,
 		queryFn: () => api.listMailboxes() as Promise<Mailbox[]>,
 		refetchInterval: 30_000,
+		refetchOnMount: "always",
 	});
 }
 

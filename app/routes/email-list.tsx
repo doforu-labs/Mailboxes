@@ -4,7 +4,7 @@
 //     https://opensource.org/licenses/Apache-2.0
 // Modifications Copyright (c) 2026 Doforu, distributed under the AGPL-3.0-only (see LICENSE).
 
-import { Button, Dialog, Pagination, Tooltip } from "@cloudflare/kumo";
+import { Button, Dialog, Tooltip } from "@cloudflare/kumo";
 import {
 	Archive,
 	Reply,
@@ -22,18 +22,15 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
-import { Folders, getFolderDisplayName } from "shared/folders";
+import { PaperPlane, SenderAvatar } from "~/components/MailVisuals";
+import MailPagination from "~/components/MailPagination";
+import { Folders, getFolderDisplayName, FOLDER_DISPLAY_NAMES } from "shared/folders";
 import type { Locale } from "shared/i18n/types";
 import { formatParticipantLabel } from "shared/participants";
 import { formatListDate } from "shared/dates";
 import MailboxSplitView from "~/components/MailboxSplitView";
 import { getSnippetText } from "~/lib/utils";
-import {
-	useDeleteEmail,
-	useEmails,
-	useMarkThreadRead,
-	useUpdateEmail,
-} from "~/queries/emails";
+import { useDeleteEmail, useEmails, useMarkThreadRead, useUpdateEmail } from "~/queries/emails";
 import { useFolders } from "~/queries/folders";
 import { queryKeys } from "~/queries/keys";
 import { useUIStore } from "~/hooks/useUIStore";
@@ -57,9 +54,7 @@ const FOLDER_EMPTY_STATES: Record<
 		showCompose: true,
 	},
 	[Folders.SENT]: {
-		icon: (
-			<Send size={48} className="text-kumo-subtle" />
-		),
+		icon: <Send size={48} className="text-kumo-subtle" />,
 		titleKey: "emptySentTitle",
 		descriptionKey: "emptySentDescription",
 		showCompose: true,
@@ -104,18 +99,10 @@ function EmailListSkeleton() {
 	);
 }
 
-function FolderEmptyState({
-	folder,
-	onCompose,
-}: {
-	folder?: string;
-	onCompose: () => void;
-}) {
+function FolderEmptyState({ folder, onCompose }: { folder?: string; onCompose: () => void }) {
 	const { t } = useTranslation("mail");
 	const config = (folder && FOLDER_EMPTY_STATES[folder]) || {
-		icon: (
-			<Mail size={48} className="text-kumo-subtle" />
-		),
+		icon: <Mail size={48} className="text-kumo-subtle" />,
 		titleKey: "emptyGenericTitle",
 		descriptionKey: "emptyGenericDescription",
 	};
@@ -123,15 +110,12 @@ function FolderEmptyState({
 	return (
 		<div className="flex flex-col items-center justify-center py-24 px-6 text-center">
 			<div className="mb-4">{config.icon}</div>
-			<h3 className="text-base font-semibold text-kumo-default mb-1.5">
-				{t(config.titleKey)}
-			</h3>
-			<p className="text-sm text-kumo-subtle max-w-xs mb-5">
-				{t(config.descriptionKey)}
-			</p>
+			<h3 className="text-base font-semibold text-kumo-default mb-1.5">{t(config.titleKey)}</h3>
+			<p className="text-sm text-kumo-subtle max-w-xs mb-5">{t(config.descriptionKey)}</p>
 			{"showCompose" in config && config.showCompose && (
 				<Button
 					variant="primary"
+					className="mail-primary"
 					size="sm"
 					icon={<Pencil size={16} />}
 					onClick={onCompose}
@@ -150,13 +134,7 @@ export default function EmailListRoute() {
 		mailboxId: string;
 		folder: string;
 	}>();
-	const {
-		selectedEmailId,
-		isComposing,
-		selectEmail,
-		closePanel,
-		startCompose,
-	} = useUIStore();
+	const { selectedEmailId, isComposing, selectEmail, closePanel, startCompose } = useUIStore();
 	const [page, setPage] = useState(1);
 	const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
 	const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
@@ -175,10 +153,9 @@ export default function EmailListRoute() {
 		[folder, page],
 	);
 
-	const {
-		data: emailData,
-		isFetching: isRefreshing,
-	} = useEmails(mailboxId, params, { refetchInterval: 30_000 });
+	const { data: emailData, isFetching: isRefreshing } = useEmails(mailboxId, params, {
+		refetchInterval: 30_000,
+	});
 
 	const emails = emailData?.emails ?? [];
 	const totalCount = emailData?.totalCount ?? 0;
@@ -186,12 +163,14 @@ export default function EmailListRoute() {
 	const { data: folders = [] } = useFolders(mailboxId);
 
 	const folderName = useMemo(() => {
+		if (folder && Object.hasOwn(FOLDER_DISPLAY_NAMES, folder))
+			return getFolderDisplayName(folder, locale);
 		const found = folders.find((f) => f.id === folder);
 		if (found) return found.name;
-		return folder ? getFolderDisplayName(folder, locale) : getFolderDisplayName(Folders.INBOX, locale);
+		return folder
+			? getFolderDisplayName(folder, locale)
+			: getFolderDisplayName(Folders.INBOX, locale);
 	}, [folders, folder, locale]);
-
-	const isPanelOpen = selectedEmailId !== null || isComposing;
 
 	// Track folder identity to detect folder changes vs page changes
 	const prevFolderRef = useRef<string | undefined>(undefined);
@@ -277,87 +256,119 @@ export default function EmailListRoute() {
 		});
 
 	return (
-		<MailboxSplitView
-			selectedEmailId={selectedEmailId}
-			isComposing={isComposing}
-		>
-				{/* Folder header */}
-				<div className="flex items-center justify-between px-4 py-3.5 border-b border-kumo-line shrink-0 md:px-5">
-					<h1 className="text-lg font-semibold text-kumo-default">
-						{folderName}
-					</h1>
-					<div className="flex items-center gap-1">
-						{totalCount > 0 && (
-							<span className="text-sm text-kumo-subtle mr-2 hidden sm:inline">
-								{t("conversations", { count: totalCount })}
-							</span>
-						)}
-						<Tooltip
-							content={isRefreshing ? t("refreshing") : t("refresh")}
-							side="bottom"
-							asChild
-						>
-							<Button
-								variant="ghost"
-								shape="square"
-								size="sm"
-								icon={
-									<RefreshCw
-										size={16}
-										className={isRefreshing ? "animate-spin" : ""}
-									/>
-								}
-								onClick={handleRefresh}
-								disabled={isRefreshing}
-								aria-label={t("refresh")}
-							/>
-						</Tooltip>
-					</div>
+		<MailboxSplitView selectedEmailId={selectedEmailId} isComposing={isComposing}>
+			{/* Folder header */}
+			<div className="mail-heading">
+				<h1 className="truncate">{folderName}</h1>
+				{folder === Folders.INBOX && <PaperPlane />}
+				<div className="flex items-center gap-2 ml-auto shrink-0">
+					{totalCount > 0 && (
+						<span className="mail-total">{t("conversations", { count: totalCount })}</span>
+					)}
+					<Tooltip content={isRefreshing ? t("refreshing") : t("refresh")} side="bottom" asChild>
+						<Button
+							variant="ghost"
+							shape="square"
+							size="sm"
+							icon={<RefreshCw size={16} className={isRefreshing ? "animate-spin" : ""} />}
+							onClick={handleRefresh}
+							disabled={isRefreshing}
+							aria-label={t("refresh")}
+						/>
+					</Tooltip>
 				</div>
+			</div>
 
-				{/* Email rows */}
-				<div className="flex-1 overflow-y-auto">
+			{/* Email rows */}
+			<div className="mail-scroll flex-1 overflow-y-auto">
 				{isRefreshing && emails.length === 0 ? (
 					<EmailListSkeleton />
 				) : emails.length > 0 ? (
-						<div>
-							{emails.map((email) => {
-								const isSelected = selectedEmailId === email.id;
-								const snippet = getSnippetText(email.snippet);
-								return (
-									<div
-										key={email.id}
-										role="button"
-										tabIndex={0}
-										onClick={() => handleRowClick(email)}
-										onKeyDown={(e) => {
-											if (e.key === "Enter" || e.key === " ") {
-												e.preventDefault();
-												handleRowClick(email);
-											}
-										}}
-										className={`group flex items-center gap-3 w-full text-left cursor-pointer transition-colors border-b border-kumo-line px-4 py-2.5 md:px-6 md:py-3 ${
-											isPanelOpen ? "md:px-4 md:py-2.5" : ""
-										} ${isSelected ? "bg-kumo-tint" : "hover:bg-kumo-tint"}`}
-									>
-										{/* Unread dot */}
-										<div className="w-2.5 shrink-0 flex justify-center">
-											{hasUnread(email) && (
-												<div className="h-2 w-2 rounded-full bg-kumo-brand" />
+					<div>
+						{emails.map((email) => {
+							const isSelected = selectedEmailId === email.id;
+							const snippet = getSnippetText(email.snippet);
+							const unread = hasUnread(email);
+							const participants = formatParticipants(email);
+							return (
+								<div
+									key={email.id}
+									role="button"
+									tabIndex={0}
+									onClick={() => handleRowClick(email)}
+									onKeyDown={(e) => {
+										if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+											e.preventDefault();
+											handleRowClick(email);
+										}
+									}}
+									className="mail-row"
+									data-selected={isSelected || undefined}
+									data-unread={unread || undefined}
+								>
+									<SenderAvatar label={participants} unread={unread} />
+									{/* Content */}
+									<div className="min-w-0 flex-1">
+										<div className="flex items-center gap-2">
+											<span className="mail-sender truncate">{participants}</span>
+											{(email.thread_count ?? 1) > 1 && (
+												<span className="mail-thread-count">{email.thread_count}</span>
+											)}
+											{email.has_draft && (
+												<span className="shrink-0 text-xs text-kumo-destructive font-medium">
+													{t("draft")}
+												</span>
+											)}
+											{email.needs_reply && !email.has_draft && (
+												<Tooltip content={t("needsReply")} asChild>
+													<span className="shrink-0 text-kumo-warning">
+														<Reply size={14} />
+													</span>
+												</Tooltip>
+											)}
+											{folder === Folders.SENT && email.send_status === "sending" && (
+												<span className="shrink-0 text-xs text-blue-500 font-medium animate-pulse">
+													{t("sending")}
+												</span>
+											)}
+											{folder === Folders.SENT && email.send_status === "sent" && (
+												<span className="shrink-0 text-xs text-green-600 font-medium">
+													{t("sent")}
+												</span>
+											)}
+											{folder === Folders.SENT && email.send_status === "failed" && (
+												<Tooltip content={t("deliveryFailed")} asChild>
+													<span className="shrink-0 text-xs text-kumo-destructive font-medium">
+														{t("failed")}
+													</span>
+												</Tooltip>
 											)}
 										</div>
-
+										<div className="mail-preview truncate">
+											<span>{email.subject || t("dashboard:noSubject")}</span>
+											{snippet && (
+												<span className="mail-snippet">
+													{" — "}
+													{snippet}
+												</span>
+											)}
+										</div>
+									</div>
+									<div className="mail-end">
+										<time dateTime={email.date}>{formatListDate(email.date, locale)}</time>
 										{/* Star */}
 										<button
 											type="button"
-											className="shrink-0 p-0.5 bg-transparent border-0 cursor-pointer"
+											className="mail-star"
+											aria-label={email.starred ? t("editor:unstar") : t("editor:star")}
+											aria-pressed={!!email.starred}
 											onClick={(e) => {
 												e.stopPropagation();
 												toggleStar(e, email);
 											}}
 										>
 											<Star
-												size={14}
+												size={17}
 												fill={email.starred ? "currentColor" : "none"}
 												className={
 													email.starred
@@ -367,69 +378,7 @@ export default function EmailListRoute() {
 											/>
 										</button>
 
-										{/* Content */}
-										<div className="min-w-0 flex-1">
-											<div className="flex items-center gap-2">
-												<span
-													className={`truncate text-sm ${hasUnread(email) ? "font-semibold text-kumo-default" : "text-kumo-strong"}`}
-												>
-													{formatParticipants(email)}
-												</span>
-												{(email.thread_count ?? 1) > 1 && (
-													<span className="shrink-0 text-xs text-kumo-subtle bg-kumo-fill rounded-full px-1.5 py-0.5 font-medium">
-														{email.thread_count}
-													</span>
-												)}
-												{email.has_draft && (
-													<span className="shrink-0 text-xs text-kumo-destructive font-medium">
-														{t("draft")}
-													</span>
-												)}
-												{email.needs_reply && !email.has_draft && (
-													<Tooltip content={t("needsReply")} asChild>
-														<span className="shrink-0 text-kumo-warning">
-															<Reply size={14} />
-														</span>
-													</Tooltip>
-												)}
-												{folder === Folders.SENT && email.send_status === "sending" && (
-													<span className="shrink-0 text-xs text-blue-500 font-medium animate-pulse">
-														{t("sending")}
-												</span>
-												)}
-												{folder === Folders.SENT && email.send_status === "sent" && (
-													<span className="shrink-0 text-xs text-green-600 font-medium">
-														{t("sent")}
-													</span>
-												)}
-												{folder === Folders.SENT && email.send_status === "failed" && (
-													<Tooltip content={t("deliveryFailed")} asChild>
-														<span className="shrink-0 text-xs text-kumo-destructive font-medium">
-															{t("failed")}
-														</span>
-													</Tooltip>
-												)}
-											</div>
-											<div className="truncate text-sm mt-0.5">
-													<span
-														className={hasUnread(email) ? "font-medium text-kumo-default" : "text-kumo-subtle"}
-													>
-														{email.subject}
-													</span>
-													{snippet && (
-														<span className="text-kumo-subtle font-normal">
-															{" "}&mdash; {snippet}
-														</span>
-													)}
-										</div>
-									</div>
-
-										<span className="shrink-0 text-sm text-kumo-subtle ml-2 whitespace-nowrap self-center">
-											{formatListDate(email.date, locale)}
-										</span>
-
-										{/* Hover actions */}
-										<div className="hidden group-hover:flex items-center shrink-0">
+										<div className="mail-actions">
 											<Tooltip content={email.read ? t("markUnread") : t("markRead")} asChild>
 												<Button
 													variant="ghost"
@@ -460,64 +409,46 @@ export default function EmailListRoute() {
 											</Tooltip>
 										</div>
 									</div>
-								);
-							})}
-						</div>
-					) : (
-						<FolderEmptyState
-							folder={folder}
-							onCompose={() => startCompose()}
-						/>
-					)}
-				</div>
-
-				{/* Delete confirmation dialog */}
-				<Dialog.Root
-					open={deleteConfirmOpen}
-					onOpenChange={(isOpen) => {
-						if (!isOpen) {
-							setDeleteConfirmOpen(false);
-							setPendingDeleteId(null);
-						}
-					}}
-				>
-					<Dialog size="sm" className="p-6">
-						<Dialog.Title className="text-base font-semibold mb-1">
-							{t("deleteEmailTitle")}
-						</Dialog.Title>
-						<p className="text-sm text-kumo-subtle mb-5">
-							{t("deleteEmailDescription")}
-						</p>
-						<div className="flex justify-end gap-2">
-							<Dialog.Close
-								render={(props) => (
-									<Button {...props} variant="secondary" size="sm">
-										{t("common:cancel")}
-								</Button>
-								)}
-							/>
-							<Button
-								variant="destructive"
-								size="sm"
-								onClick={confirmDelete}
-							>
-								{t("delete")}
-							</Button>
-						</div>
-					</Dialog>
-				</Dialog.Root>
-
-			{/* Pagination */}
-				{totalCount > PAGE_SIZE && (
-					<div className="flex justify-center py-3 border-t border-kumo-line shrink-0">
-						<Pagination
-							page={page}
-							setPage={setPage}
-							perPage={PAGE_SIZE}
-							totalCount={totalCount}
-						/>
+								</div>
+							);
+						})}
 					</div>
+				) : (
+					<FolderEmptyState folder={folder} onCompose={() => startCompose()} />
 				)}
+			</div>
+
+			{/* Delete confirmation dialog */}
+			<Dialog.Root
+				open={deleteConfirmOpen}
+				onOpenChange={(isOpen) => {
+					if (!isOpen) {
+						setDeleteConfirmOpen(false);
+						setPendingDeleteId(null);
+					}
+				}}
+			>
+				<Dialog size="sm" className="p-6">
+					<Dialog.Title className="text-base font-semibold mb-1">
+						{t("deleteEmailTitle")}
+					</Dialog.Title>
+					<p className="text-sm text-kumo-subtle mb-5">{t("deleteEmailDescription")}</p>
+					<div className="flex justify-end gap-2">
+						<Dialog.Close
+							render={(props) => (
+								<Button {...props} variant="secondary" size="sm">
+									{t("common:cancel")}
+								</Button>
+							)}
+						/>
+						<Button variant="destructive" size="sm" onClick={confirmDelete}>
+							{t("delete")}
+						</Button>
+					</div>
+				</Dialog>
+			</Dialog.Root>
+
+			<MailPagination page={page} setPage={setPage} perPage={PAGE_SIZE} totalCount={totalCount} />
 		</MailboxSplitView>
 	);
 }

@@ -1,0 +1,60 @@
+/* Copyright (c) 2026 Doforu. AGPL-3.0-only. */
+:where(.mailbox-desk, .mailroom) {
+	--desk-soft: light-dark(#706e76, #bab7bf);
+	--desk-line: light-dark(#efedf0, #363438);
+	--desk-surface: light-dark(#f7f6f4, #232126);
+	--desk-highlight: light-dark(#f0eee9, #313036);
+	--desk-accent: #ffdb60;
+	--desk-ink: #26242b;
+	--desk-alert: light-dark(#dc314c, #ff7988);
+	.desk-plane {
+		width: 86px;
+		height: 40px;
+		transform: rotate(-4deg);
+		color: light-dark(#625c66, #d9d3db);
+	}
+	.desk-icon {
+		width: 46px;
+		height: 46px;
+		border-radius: 50%;
+		display: grid;
+		place-items: center;
+		flex-shrink: 0;
+	}
+	.desk-icon svg {
+		width: 67%;
+		height: 67%;
+		transform: rotate(-8deg);
+	}
+	.desk-letter {
+		background: #fff1c6;
+	}
+	.desk-bill {
+		background: #d6f7e9;
+	}
+	.desk-bill svg {
+		transform: rotate(8deg);
+	}
+	.desk-signal {
+		background: #eee5ff;
+	}
+	.desk-count b {
+		display: inline-grid;
+		place-items: center;
+		width: 24px;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background: var(--desk-alert);
+		color: light-dark(white, #2e101b);
+		font:
+			700 12px/1 ui-rounded,
+			"SF Pro Rounded",
+			system-ui,
+			sans-serif;
+		font-variant-numeric: tabular-nums;
+	}
+	.desk-count b[data-overflow] {
+		width: 30px;
+		font-size: 11px;
+	}
+}

@@ -27,17 +27,62 @@ import type { Locale } from "../../shared/i18n/types";
 
 // ── Mailbox Listing ────────────────────────────────────────────────
 
-/**
- * List all mailboxes from R2 bucket metadata.
- */
-export async function listMailboxes(
-	bucket: R2Bucket,
-): Promise<{ id: string; email: string; created_at: string }[]> {
-	const list = await bucket.list({ prefix: "mailboxes/" });
-	return list.objects.map((obj) => {
-		const id = obj.key.replace("mailboxes/", "").replace(".json", "");
-		return { id, email: id, created_at: obj.uploaded.toISOString() };
-	});
+/** Store only the display name in listable metadata. Settings may include secrets. */
+export function mailboxMetadata(value: unknown): R2PutOptions {
+	const name = typeof value === "string" ? value.trim() : "";
+	return { customMetadata: name.length <= 256 ? { displayName: name } : {} };
+}
+
+// Older mailboxes predate custom metadata. Cache only their label, keyed by
+// the R2 version so edits invalidate it without rewriting objects during GET.
+const legacyNames = new Map<string, string>();
+async function displayName(bucket: R2Bucket, obj: R2Object) {
+	const listed = obj.customMetadata?.displayName;
+	if (listed !== undefined) return listed;
+	const key = obj.version;
+	if (key && legacyNames.has(key)) return legacyNames.get(key)!;
+	try {
+		const file = await bucket.get(obj.key);
+		const settings = await file?.json<{ fromName?: unknown }>();
+		const name = typeof settings?.fromName === "string" ? settings.fromName.trim() : "";
+		if (key) {
+			if (legacyNames.size >= 256) legacyNames.delete(legacyNames.keys().next().value!);
+			legacyNames.set(key, name);
+		}
+		return name;
+	} catch {
+		return "";
+	}
+}
+
+export async function listMailboxes(bucket: R2Bucket, withNames = false) {
+	const rows: { id: string; email: string; created_at: string; name?: string }[] = [];
+	let cursor: string | undefined;
+	do {
+		const page = await bucket.list({
+			prefix: "mailboxes/",
+			cursor,
+			include: withNames ? ["customMetadata"] : [],
+		});
+		// Bound concurrent reads of legacy settings on a cold worker.
+		for (let i = 0; i < page.objects.length; i += 6) {
+			const batch = page.objects.slice(i, i + 6);
+			const names = withNames
+				? await Promise.all(batch.map((obj) => displayName(bucket, obj)))
+				: [];
+			batch.forEach((obj, j) => {
+				const id = obj.key.slice("mailboxes/".length).replace(/\.json$/, "");
+				rows.push({
+					id,
+					email: id,
+					created_at: obj.uploaded.toISOString(),
+					...(withNames ? { name: names[j] || id } : {}),
+				});
+			});
+		}
+		cursor = page.truncated ? page.cursor : undefined;
+	} while (cursor);
+	return rows;
 }
 
 // ── Sender Validation ──────────────────────────────────────────────

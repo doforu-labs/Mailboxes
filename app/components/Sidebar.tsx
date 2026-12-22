@@ -4,17 +4,10 @@
 //     https://opensource.org/licenses/Apache-2.0
 // Modifications Copyright (c) 2026 Doforu, distributed under the AGPL-3.0-only (see LICENSE).
 
-import { Badge, Button, Dialog, Input, Tooltip } from "@cloudflare/kumo";
-import {
-	Archive,
-	FilePen,
-	Folder,
-	Send,
-	Pencil,
-	Plus,
-	Trash2,
-	Inbox,
-} from "lucide-react";
+import LanguageSwitcher from "./LanguageSwitcher";
+import { MailboxIcon } from "./MailVisuals";
+import { Button, Dialog, Input, Tooltip } from "@cloudflare/kumo";
+import { Archive, FilePen, Folder, Send, Pencil, Plus, Trash2, Inbox } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink, useMatch, useNavigate, useParams } from "react-router";
@@ -66,9 +59,9 @@ function FolderLink({
 			onClick={onClick}
 			className={() => {
 				const active = isHighlighted !== undefined ? isHighlighted : baseActive;
-				return `flex items-center gap-3 py-2 px-3 rounded-md text-sm transition-colors ${
+				return `mail-folder flex items-center gap-3 py-2 px-3 text-sm transition-colors ${
 					active
-						? "bg-kumo-fill font-semibold text-kumo-default"
+						? "mail-folder-active font-semibold text-kumo-default"
 						: "text-kumo-strong hover:bg-kumo-tint"
 				}`;
 			}}
@@ -76,7 +69,11 @@ function FolderLink({
 			<span className="shrink-0">{icon}</span>
 			<span className="truncate flex-1">{label}</span>
 			{unreadCount != null && unreadCount > 0 && (
-				<Badge variant="secondary">{unreadCount}</Badge>
+				<span className="desk-count">
+					<b data-overflow={unreadCount > 99 || undefined} title={String(unreadCount)}>
+						{unreadCount > 99 ? "99+" : unreadCount}
+					</b>
+				</span>
 			)}
 		</NavLink>
 	);
@@ -84,9 +81,7 @@ function FolderLink({
 
 export default function Sidebar() {
 	const { t, i18n } = useTranslation("layout");
-	const locale = (i18n.resolvedLanguage ?? i18n.language ?? "en").split(
-		"-",
-	)[0] as Locale;
+	const locale = (i18n.resolvedLanguage ?? i18n.language ?? "en").split("-")[0] as Locale;
 	const { mailboxId } = useParams<{ mailboxId: string }>();
 	const navigate = useNavigate();
 	const { data: folders = [] } = useFolders(mailboxId);
@@ -97,8 +92,7 @@ export default function Sidebar() {
 	const [newFolderName, setNewFolderName] = useState("");
 
 	const customFolders = useMemo(
-		() =>
-			folders.filter((f) => !(SYSTEM_FOLDER_IDS as readonly string[]).includes(f.id)),
+		() => folders.filter((f) => !(SYSTEM_FOLDER_IDS as readonly string[]).includes(f.id)),
 		[folders],
 	);
 
@@ -136,23 +130,23 @@ export default function Sidebar() {
 	};
 
 	return (
-		<aside className="h-full w-64 bg-kumo-recessed flex flex-col shrink-0 border-r border-kumo-line">
+		<aside className="mail-sidebar h-full flex flex-col">
 			{/* Back + identity */}
-			<div className="px-4 pt-4 pb-2">
+			<div className="mail-identity">
 				<button
 					type="button"
 					onClick={() => {
 						navigate("/");
 						closeSidebar();
 					}}
-					className="flex items-center gap-2 text-kumo-subtle text-base font-medium hover:text-kumo-default transition-colors mb-3 cursor-pointer bg-transparent border-0 py-0 px-1"
+					className="mail-brand"
 				>
 					<img
 						src="/logo.png"
 						alt="Mailboxes"
 						width={20}
 						height={20}
-						className="brand-logo-light h-5 w-5 rounded-md shrink-0"
+						className="brand-logo-light h-8 w-8 rounded-lg shrink-0"
 					/>
 					<img
 						src="/logo-dark.png"
@@ -160,34 +154,35 @@ export default function Sidebar() {
 						aria-hidden="true"
 						width={20}
 						height={20}
-						className="brand-logo-dark h-5 w-5 rounded-md shrink-0"
+						className="brand-logo-dark h-8 w-8 rounded-lg shrink-0"
 					/>
 					<span>{t("sidebar.mailboxes")}</span>
 				</button>
-				<div className="px-1">
-					<div className="text-lg font-semibold leading-tight text-kumo-default truncate">
-						{displayName}
-					</div>
-					<div className="text-sm text-kumo-subtle truncate mt-1.5">
-						{currentMailbox?.email || mailboxId}
+				<div className="mail-account" title={currentMailbox?.email || mailboxId}>
+					<MailboxIcon email={currentMailbox?.email || mailboxId || ""} />
+					<div className="min-w-0">
+						<div className="text-sm font-semibold truncate">{displayName}</div>
+						<div className="text-xs text-kumo-subtle truncate mt-0.5">
+							{currentMailbox?.email || mailboxId}
+						</div>
 					</div>
 				</div>
 			</div>
 
 			{/* Compose */}
-			<div className="px-2 pt-1 pb-4">
+			<div className="mail-compose-wrap">
 				<Button
-					variant="primary"
+					variant="secondary"
 					icon={<Pencil size={16} />}
 					onClick={() => startCompose()}
-					className="w-full"
+					className="mail-primary w-full"
 				>
 					{t("sidebar.new")}
 				</Button>
 			</div>
 
 			{/* Navigation */}
-			<nav className="flex-1 overflow-y-auto px-2 space-y-0.5">
+			<nav className="flex-1 overflow-y-auto space-y-0.5">
 				{SYSTEM_FOLDER_LINKS.map((folder) => (
 					<FolderLink
 						key={folder.id}
@@ -223,7 +218,9 @@ export default function Sidebar() {
 								key={folder.id}
 								to={`/mailbox/${mailboxId}/emails/${folder.id}`}
 								icon={<Folder size={18} />}
-								label={folder.name}
+								label={
+									folder.id === Folders.SPAM ? getFolderDisplayName(folder.id, locale) : folder.name
+								}
 								unreadCount={folder.unreadCount}
 								onClick={handleNavClick}
 								isHighlighted={isComposing ? false : undefined}
@@ -254,11 +251,12 @@ export default function Sidebar() {
 				)}
 			</nav>
 
+			<div className="flex md:hidden px-3 pt-4">
+				<LanguageSwitcher />
+			</div>
+
 			{/* Create folder dialog */}
-			<Dialog.Root
-				open={isCreateFolderOpen}
-				onOpenChange={setIsCreateFolderOpen}
-			>
+			<Dialog.Root open={isCreateFolderOpen} onOpenChange={setIsCreateFolderOpen}>
 				<Dialog size="sm" className="p-6">
 					<Dialog.Title className="text-base font-semibold mb-4">
 						{t("sidebar.createFolder")}
@@ -279,12 +277,7 @@ export default function Sidebar() {
 									</Button>
 								)}
 							/>
-							<Button
-								type="submit"
-								variant="primary"
-								size="sm"
-								disabled={!newFolderName.trim()}
-							>
+							<Button type="submit" variant="primary" size="sm" disabled={!newFolderName.trim()}>
 								{t("common:create")}
 							</Button>
 						</div>

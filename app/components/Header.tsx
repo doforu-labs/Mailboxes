@@ -5,9 +5,9 @@
 // Modifications Copyright (c) 2026 Doforu, distributed under the AGPL-3.0-only (see LICENSE).
 
 // [i18n-foundation] LanguageSwitcher mounted here; preserve on text extraction
-import { Button, Input, Tooltip } from "@cloudflare/kumo";
-import { Settings, List, Search, Sparkles, X } from "lucide-react";
-import { type KeyboardEvent, useEffect, useState } from "react";
+import { Button, Tooltip } from "@cloudflare/kumo";
+import { Settings, Menu, Search, Sparkles, X } from "lucide-react";
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import { useUIStore } from "~/hooks/useUIStore";
@@ -15,13 +15,17 @@ import LanguageSwitcher from "~/components/LanguageSwitcher";
 
 export default function Header() {
 	const { t } = useTranslation("layout");
+	const searchRef = useRef<HTMLInputElement>(null);
 	const [searchQuery, setSearchQuery] = useState("");
 	const [isSearchExpanded, setIsSearchExpanded] = useState(false);
+	useEffect(() => {
+		if (isSearchExpanded) searchRef.current?.focus();
+	}, [isSearchExpanded]);
 	const { mailboxId } = useParams<{ mailboxId: string }>();
 	const navigate = useNavigate();
 	const location = useLocation();
 	const [searchParams] = useSearchParams();
-	const { toggleSidebar, toggleAiPanel } = useUIStore();
+	const { toggleSidebar, toggleAiPanel, isAiPanelOpen } = useUIStore();
 
 	// Sync search input with URL query param so it stays populated
 	const urlQuery = searchParams.get("q") || "";
@@ -47,6 +51,7 @@ export default function Header() {
 	};
 
 	const handleKeyDown = (e: KeyboardEvent) => {
+		if (e.nativeEvent.isComposing) return;
 		if (e.key === "Enter") {
 			performSearch();
 		}
@@ -62,53 +67,40 @@ export default function Header() {
 	const isSettingsActive = location.pathname.includes("/settings");
 
 	return (
-		<header className="flex items-center gap-2 px-3 py-2.5 bg-kumo-base border-b border-kumo-line sticky top-0 z-10 md:px-5 md:gap-4">
+		<header className="mail-topbar flex items-center gap-2 sticky top-0 z-10 md:gap-4">
 			{/* Hamburger menu - mobile only */}
 			<Button
 				variant="ghost"
 				shape="square"
 				size="sm"
-				icon={<List size={20} />}
+				icon={<Menu size={20} />}
 				onClick={toggleSidebar}
 				aria-label={t("header.toggleSidebar")}
 				className="md:hidden shrink-0"
 			/>
 
+			{!isSearchExpanded && (
+				<span className="md:hidden text-sm truncate font-semibold flex-1">{mailboxId}</span>
+			)}
 			{/* Search - full on desktop, collapsible on mobile */}
-			<div
-				className={`flex-1 max-w-lg transition-all flex items-center gap-1 ${
-					isSearchExpanded ? "flex" : "hidden md:flex"
-				}`}
-			>
-				<div className="flex-1 relative flex items-center">
-					<Input
-						className="w-full"
-						aria-label={t("header.searchEmailsLabel")}
-						placeholder={t("header.searchEmailsPlaceholder")}
-						value={searchQuery}
-						onChange={(e) => setSearchQuery(e.target.value)}
-						onKeyDown={handleKeyDown}
-					/>
-					{searchQuery && (
-						<button
-							type="button"
-							onClick={clearSearch}
-							className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded text-kumo-subtle hover:text-kumo-default hover:bg-kumo-tint transition-colors"
-							aria-label={t("header.clearSearch")}
-						>
-							<X size={14} />
-						</button>
-					)}
-				</div>
-				<Tooltip content={t("header.search")} side="bottom" asChild>
-					<Button
-						variant="ghost"
-						shape="square"
-						icon={<Search size={20} />}
-						onClick={performSearch}
-						aria-label={t("header.search")}
-					/>
-				</Tooltip>
+			<div className={`mail-search ${isSearchExpanded ? "flex" : "hidden md:flex"}`}>
+				<button type="button" onClick={performSearch} aria-label={t("header.search")}>
+					<Search size={18} />
+				</button>
+				<input
+					aria-label={t("header.searchEmailsLabel")}
+					placeholder={t("header.searchEmailsLabel")}
+					title={t("header.searchEmailsPlaceholder")}
+					value={searchQuery}
+					onChange={(e) => setSearchQuery(e.target.value)}
+					onKeyDown={handleKeyDown}
+					ref={searchRef}
+				/>
+				{searchQuery && (
+					<button type="button" aria-label={t("header.clearSearch")} onClick={clearSearch}>
+						<X size={16} />
+					</button>
+				)}
 			</div>
 
 			{/* Search toggle button - mobile only, hidden when search is expanded */}
@@ -137,14 +129,20 @@ export default function Header() {
 				/>
 			)}
 
-			<div className="flex items-center gap-1 ml-auto shrink-0">
+			<div
+				className={`mail-tools items-center ml-auto shrink-0 ${isSearchExpanded ? "hidden md:flex" : "flex"}`}
+			>
 				{/* [i18n-foundation] LanguageSwitcher mounted here; preserve on text extraction */}
-				<LanguageSwitcher />
+				<div className="mail-language">
+					<LanguageSwitcher />
+				</div>
 				<Tooltip content={t("header.aiAssistant")} side="bottom" asChild>
 					<Button
 						variant="ghost"
 						shape="square"
-						icon={<Sparkles size={20} />}
+						className="mail-assistant-toggle"
+						aria-pressed={isAiPanelOpen}
+						icon={<Sparkles size={19} />}
 						onClick={toggleAiPanel}
 						aria-label={t("header.aiAssistant")}
 					/>

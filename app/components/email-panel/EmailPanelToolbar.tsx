@@ -67,7 +67,7 @@ export default function EmailPanelToolbar({
 }: EmailPanelToolbarProps) {
 	const { t } = useTranslation("editor");
 	return (
-		<div className="flex items-center gap-1 px-3 py-2 border-b border-kumo-line shrink-0 md:px-4">
+		<div className="mail-toolbar flex items-center gap-1 px-3 py-2 border-b border-kumo-line shrink-0 md:px-4">
 			<Button
 				variant="ghost"
 				shape="square"
@@ -75,13 +75,14 @@ export default function EmailPanelToolbar({
 				icon={<ArrowLeft size={18} />}
 				onClick={onBack}
 				aria-label={t("backToList")}
-				className="md:hidden shrink-0"
+				className="mail-back shrink-0"
 			/>
 
 			{isDraftFolder ? (
 				<>
 					<Button
-						variant="primary"
+						variant="secondary"
+						className="mail-primary"
 						size="sm"
 						icon={<Send size={16} />}
 						onClick={onSendDraft}
@@ -206,7 +207,7 @@ export default function EmailPanelToolbar({
 						icon={<X size={18} />}
 						onClick={onBack}
 						aria-label={t("common:close")}
-						className="hidden md:inline-flex"
+						className="mail-close"
 					/>
 				</Tooltip>
 			</div>
@@ -241,7 +242,7 @@ function MoveToFolderMenu({ folders, onMove }: { folders: Folder[]; onMove: (id:
 				/>
 			</Tooltip>
 			{open && (
-				<div className="absolute top-full left-0 z-50 mt-1 min-w-[160px] rounded-lg border border-kumo-line bg-kumo-elevated shadow-lg py-1">
+				<div className="mail-move-menu absolute top-full left-0 z-50 mt-1 min-w-[160px] rounded-lg border border-kumo-line bg-kumo-elevated shadow-lg py-1">
 					<div className="px-3 py-1.5 text-xs font-medium text-kumo-subtle">{t("moveTo")}</div>
 					<div className="h-px bg-kumo-line my-1" />
 					{folders.map((f) => (

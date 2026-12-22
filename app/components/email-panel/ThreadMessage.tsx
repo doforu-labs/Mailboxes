@@ -4,6 +4,7 @@
 //     https://opensource.org/licenses/Apache-2.0
 // Modifications Copyright (c) 2026 Doforu, distributed under the AGPL-3.0-only (see LICENSE).
 
+import { SenderAvatar } from "../MailVisuals";
 import { Badge, Button, Tooltip } from "@cloudflare/kumo";
 import {
 	ChevronDown,
@@ -44,19 +45,7 @@ interface ThreadMessageProps {
 }
 
 function Avatar({ isDraft, isSelf, sender }: { isDraft?: boolean; isSelf: boolean; sender: string }) {
-	return (
-		<div
-			className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-				isDraft
-					? "bg-kumo-fill text-kumo-subtle"
-					: isSelf
-						? "bg-kumo-brand text-kumo-inverse"
-						: "bg-kumo-fill text-kumo-default"
-			}`}
-		>
-			{isDraft ? "D" : sender.charAt(0).toUpperCase()}
-		</div>
-	);
+ return isDraft || isSelf ? <span aria-hidden="true" className="mail-avatar" data-tone={isDraft?4:0}>{isDraft ? "D" : Array.from(sender)[0]?.toUpperCase()}</span>:<SenderAvatar label={sender} />;
 }
 
 export default function ThreadMessage({
@@ -112,7 +101,7 @@ export default function ThreadMessage({
 	return (
 		<div className={`group/thread-msg ${containerClassName}`}>
 			<div className="px-4 py-4 md:px-6">
-				<div className="flex items-center justify-between gap-3 mb-3">
+				<div className="mail-message-meta flex items-center justify-between gap-3 mb-3">
 					<div className="flex items-center gap-2.5 min-w-0">
 						<button
 							type="button"
