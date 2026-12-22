@@ -302,6 +302,7 @@ export default function HomeRoute() {
 										items={visible}
 										sort={sort}
 										changeSort={changeSort}
+										readOnly={isDemo}
 										onDelete={canDelete ? setMailboxToDelete : undefined}
 									/>
 								) : (

@@ -898,6 +898,11 @@ app.get("/api/v1/mailboxes/:mailboxId/threads/:threadId", async (c: AppContext) 
 	return c.json(await db.getThreadEmails(c.var.db, c.var.mailboxId, c.req.param("threadId")!));
 });
 
+app.post("/api/v1/mailboxes/:mailboxId/inbox/read", async (c: AppContext) => {
+	const updated = await db.markInboxRead(c.var.db, c.var.mailboxId);
+	return c.json({ updated });
+});
+
 app.post("/api/v1/mailboxes/:mailboxId/threads/:threadId/read", async (c: AppContext) => {
 	await db.markThreadRead(c.var.db, c.var.mailboxId, c.req.param("threadId")!);
 	return c.json({ status: "marked_read" });

@@ -4,8 +4,9 @@
 // Distributed here as part of a work licensed under the AGPL-3.0-only (see LICENSE).
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Folders } from "shared/folders";
 import api from "~/services/api";
-import type { Email } from "~/types";
+import type { Email, Mailbox } from "~/types";
 import { queryKeys } from "./keys";
 
 // ---------- Types ----------
@@ -103,6 +104,29 @@ function useInvalidateEmailData() {
 			queryKey: queryKeys.folders.list(mailboxId),
 		});
 	};
+}
+
+export function useMarkInboxRead() {
+	const qc = useQueryClient();
+	const invalidate = useInvalidateEmailData();
+	return useMutation({
+		mutationFn: api.markInboxRead,
+		onSuccess: (_data, mailboxId) => {
+			// Discard the inbox preview warmed on hover, including in-flight prefetches.
+			qc.removeQueries({
+				queryKey: queryKeys.emails.list(mailboxId, { folder: Folders.INBOX }),
+				type: "inactive",
+			});
+			invalidate(mailboxId);
+			qc.setQueryData<Mailbox[]>(queryKeys.mailboxes.all, (boxes) =>
+				boxes?.map((box) => box.id === mailboxId
+					? { ...box, unread_count: 0, latest_read: true }
+					: box),
+			);
+			// Reconcile mail delivered while the update was in flight.
+			void qc.invalidateQueries({ queryKey: queryKeys.mailboxes.all, exact: true });
+		},
+	});
 }
 
 export function useSendEmail() {

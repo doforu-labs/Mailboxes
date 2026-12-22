@@ -1,12 +1,13 @@
 // Copyright (c) 2026 Doforu
 // Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0-only).
 import { DropdownMenu, useKumoToastManager } from "@cloudflare/kumo";
-import { ArrowDown, ArrowUp, Copy, Ellipsis, Settings, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, Ellipsis, MailOpen, Settings, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useIntentPrefetch } from "~/hooks/useIntentPrefetch";
-import { emailListOptions, MAIL_PAGE_SIZE } from "~/queries/emails";
+import { emailListOptions, MAIL_PAGE_SIZE, useMarkInboxRead } from "~/queries/emails";
 import { Folders } from "shared/folders";
 import { formatListDate } from "shared/dates";
 import { formatSenderFull } from "shared/participants";
@@ -21,13 +22,29 @@ interface ListProps {
 	items: Mailbox[];
 	sort: SortOrder;
 	changeSort: (key: SortKey) => void;
+	readOnly: boolean;
 	onDelete?: (box: Mailbox) => void;
 }
 
-export default function MailboxList({ items, sort, changeSort, onDelete }: ListProps) {
+export default function MailboxList({ items, sort, changeSort, readOnly, onDelete }: ListProps) {
 	const { t, i18n } = useTranslation("dashboard");
 	const toast = useKumoToastManager();
 	const client = useQueryClient();
+	const markRead = useMarkInboxRead();
+	const [menu, setMenu] = useState<{
+		id: string;
+		anchor?: { getBoundingClientRect: () => DOMRect };
+	} | null>(null);
+
+	async function markInboxRead(box: Mailbox) {
+		try {
+			const { updated } = await markRead.mutateAsync(box.id);
+			toast.add({ title: t("inboxMarkedRead", { count: updated, email: box.email }) });
+		} catch {
+			toast.add({ title: t("markReadFailed", { email: box.email }), variant: "error" });
+		}
+	}
+
 	const warmInbox = (id: string) => client.prefetchQuery({
 		...emailListOptions(id, { folder: Folders.INBOX, page: "1", limit: String(MAIL_PAGE_SIZE) }),
 		retry: false,
@@ -73,8 +90,24 @@ export default function MailboxList({ items, sort, changeSort, onDelete }: ListP
 					const showAddress = name && name.toLowerCase() !== box.email.toLowerCase();
 					const sender = formatSenderFull(box.latest_sender_name, box.latest_sender);
 					const count = box.unread_count ?? 0;
+					const open = menu?.id === box.id;
+					const anchor = open ? menu.anchor : undefined;
 					return (
-						<li key={box.id} className="desk-row">
+						<li
+							key={box.id}
+							className="desk-row"
+							onContextMenu={(event) => {
+								if (event.shiftKey || event.defaultPrevented) return;
+								event.preventDefault();
+								const { clientX, clientY } = event;
+								setMenu({
+									id: box.id,
+									anchor: clientX || clientY
+										? { getBoundingClientRect: () => new DOMRect(clientX, clientY, 0, 0) }
+										: undefined,
+								});
+							}}
+						>
 							<Link
 								to={path + "/emails/inbox"}
 								className="desk-columns desk-entry"
@@ -130,24 +163,49 @@ export default function MailboxList({ items, sort, changeSort, onDelete }: ListP
 									{box.latest_date ? formatListDate(box.latest_date, i18n.language as Locale) : "—"}
 								</span>
 							</Link>
-							<DropdownMenu>
+							<DropdownMenu
+								open={open}
+								onOpenChange={(next) => {
+									if (next) setMenu({ id: box.id });
+									else setMenu((current) => current?.id === box.id ? null : current);
+								}}
+							>
 								<DropdownMenu.Trigger
 									className="desk-more"
 									aria-label={t("more", { email: box.email })}
 								>
 									<Ellipsis size={18} />
 								</DropdownMenu.Trigger>
-								<DropdownMenu.Content align="end">
-									<DropdownMenu.Item icon={<Copy size={15} />} onClick={() => copy(box.email)}>
+								<DropdownMenu.Content anchor={anchor} align={anchor ? "start" : "end"}>
+									{!readOnly && (
+										<DropdownMenu.Item
+											className="min-h-9 gap-2"
+											icon={<MailOpen size={15} />}
+											disabled={!count || (markRead.isPending && markRead.variables === box.id)}
+											onClick={() => markInboxRead(box)}
+										>
+											{t("markInboxRead")}
+										</DropdownMenu.Item>
+									)}
+									<DropdownMenu.Item
+										className="min-h-9 gap-2"
+										icon={<Copy size={15} />}
+										onClick={() => copy(box.email)}
+									>
 										{t("copyAddress")}
 									</DropdownMenu.Item>
-									<DropdownMenu.LinkItem icon={<Settings size={15} />} href={path + "/settings"}>
+									<DropdownMenu.LinkItem
+										className="min-h-9 gap-2"
+										icon={<Settings size={15} />}
+										href={path + "/settings"}
+									>
 										{t("boxSettings")}
 									</DropdownMenu.LinkItem>
 									{onDelete && (
 										<>
 											<DropdownMenu.Separator />
 											<DropdownMenu.Item
+												className="min-h-9 gap-2"
 												icon={<Trash2 size={15} />}
 												variant="danger"
 												onClick={() => onDelete(box)}

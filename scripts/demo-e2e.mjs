@@ -179,6 +179,7 @@ try {
 		["DELETE", `/api/v1/mailboxes/${MAILBOX_PATH}/emails/x`],
 		["POST", `/api/v1/mailboxes/${MAILBOX_PATH}/emails/x/move`],
 		["POST", `/api/v1/mailboxes/${MAILBOX_PATH}/emails/x/reply`],
+		["POST", `/api/v1/mailboxes/${MAILBOX_PATH}/inbox/read`],
 		["POST", `/api/v1/mailboxes/${MAILBOX_PATH}/threads/thread-1/read`],
 		["POST", `/api/v1/mailboxes/${MAILBOX_PATH}/folders`],
 		["POST", `/api/v1/mailboxes/${MAILBOX_PATH}/ai/chat`],

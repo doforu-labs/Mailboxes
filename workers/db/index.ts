@@ -565,6 +565,14 @@ export async function markThreadRead(
 	return { threadId, markedRead: true };
 }
 
+// Match the dashboard unread count, even for conversations spanning multiple folders.
+export async function markInboxRead(db: D1Database, mailboxId: string): Promise<number> {
+	const result = await db.prepare(
+		`UPDATE emails SET read = 1 WHERE mailbox_id = ?1 AND folder_id = ?2 AND read = 0`,
+	).bind(mailboxId, Folders.INBOX).run();
+	return result.meta.changes;
+}
+
 // ── 10. getThreadedEmails ────────────────────────────────────────
 
 /**
@@ -1400,7 +1408,7 @@ export async function getMailboxUnreadCounts(
 		.from(schema.emails)
 		.where(
 			and(
-				eq(schema.emails.folder_id, 'inbox'),
+				eq(schema.emails.folder_id, Folders.INBOX),
 				eq(schema.emails.read, 0),
 				inArray(schema.emails.mailbox_id, mailboxIds),
 			),
