@@ -17,14 +17,13 @@
  *   3. revoke  — DELETE /:id, behind a confirmation dialog
  */
 
+import { ConfirmAction, Dialog } from "~/components/AppDialog";
 import { SettingsHeading } from "./SettingsShell";
 import {
 	Badge,
 	Button,
-	Dialog,
 	Input,
 	Loader,
-	Radio,
 	useKumoToastManager,
 } from "@cloudflare/kumo";
 import {
@@ -204,14 +203,14 @@ function CreateKeyDialog({
 		<Dialog.Root
 			open={open}
 			onOpenChange={(isOpen) => {
-				if (!isOpen) close();
+				if (!isOpen && !createKey.isPending) close();
 			}}
 		>
-			<Dialog size="sm" className="p-6">
-				<Dialog.Title className="text-base font-semibold text-kumo-default">
+			<Dialog className="ui-scroll">
+				<Dialog.Title icon={Key}>
 					{t("createKeyTitle")}
 				</Dialog.Title>
-				<div className="flex flex-col gap-4 py-4">
+				<div className="ui-body space-y-4">
 					<Input
 						label={t("createKeyName")}
 						placeholder={t("createKeyNamePlaceholder")}
@@ -219,24 +218,25 @@ function CreateKeyDialog({
 						value={name}
 						onChange={(e) => setName(e.target.value)}
 					/>
-					<Radio.Group
-						legend={t("createKeyScopes")}
-						value={scope}
-						onValueChange={(value) => setScope(value === "read" ? "read" : "all")}
-						appearance="card"
-						description={t("createKeyScopeHint")}
-					>
-						<Radio.Item
-							value="all"
-							label={t("createKeyScopeAll")}
-							description={t("createKeyScopeAllDescription")}
-						/>
-						<Radio.Item
-							value="read"
-							label={t("createKeyScopeRead")}
-							description={t("createKeyScopeReadDescription")}
-						/>
-					</Radio.Group>
+					<fieldset className="ui-scopes">
+						<legend>{t("createKeyScopes")}</legend>
+						{(["all", "read"] as const).map((value) => (
+							<label key={value}>
+								<input
+									type="radio"
+									name="key-scope"
+									value={value}
+									checked={scope === value}
+									onChange={() => setScope(value)}
+								/>
+								<span>
+									<strong>{value === "all" ? t("createKeyScopeAll") : t("createKeyScopeRead")}</strong>
+									<small>{value === "all" ? t("createKeyScopeAllDescription") : t("createKeyScopeReadDescription")}</small>
+								</span>
+							</label>
+						))}
+						<p className="mt-2 text-xs text-kumo-subtle">{t("createKeyScopeHint")}</p>
+					</fieldset>
 					<div>
 						<Input
 							label={t("createKeyMailboxes")}
@@ -249,9 +249,9 @@ function CreateKeyDialog({
 						</div>
 					</div>
 				</div>
-				<div className="flex justify-end gap-2">
+				<div className="ui-actions">
 					<Button
-						variant="secondary"
+						variant="ghost" className="ui-secondary"
 						size="sm"
 						onClick={close}
 						disabled={createKey.isPending}
@@ -259,7 +259,7 @@ function CreateKeyDialog({
 						{t("common:cancel")}
 					</Button>
 					<Button
-						variant="primary"
+						variant="ghost" className="ui-primary"
 						size="sm"
 						onClick={handleCreate}
 						disabled={createKey.isPending || !trimmed}
@@ -321,21 +321,22 @@ function RevealKeyDialog({
 				if (!isOpen) onClose();
 			}}
 		>
-			<Dialog size="lg" className="p-6">
-				<Dialog.Title className="text-base font-semibold text-kumo-default">
+			<Dialog size="lg" className="ui-scroll">
+				<Dialog.Title icon={Key}>
 					{t("createdTitle")}
 				</Dialog.Title>
-				<div className="flex max-h-[70vh] flex-col gap-4 overflow-y-auto py-4">
+				<div className="ui-body space-y-4">
 					<p className="text-sm text-kumo-default">{t("createdSaveNow")}</p>
-					<div className="flex items-center justify-between gap-2 rounded border border-kumo-line bg-kumo-recessed p-3">
+					<div className="flex items-center justify-between gap-2 rounded-xl border border-kumo-line bg-kumo-recessed p-3">
 						<code className="break-all font-mono text-sm text-kumo-default">
 							{created?.apiKey}
 						</code>
 						<Button
 							variant="ghost"
 							size="sm"
+							className="ui-copy-key"
 							onClick={handleCopy}
-							aria-label={t("copied")}
+							aria-label={copied ? t("copied") : t("copyKey")}
 						>
 							{copied ? (
 								<Check size={14} className="text-green-500" />
@@ -344,15 +345,15 @@ function RevealKeyDialog({
 							)}
 						</Button>
 					</div>
-					<div className="flex gap-2 rounded border border-red-200 bg-red-50 p-3 text-sm">
+					<div className="ui-key-warning flex gap-2 rounded-xl border p-3 text-sm">
 						<TriangleAlert size={16} className="mt-0.5 shrink-0 text-red-500" />
 						<span className="text-kumo-default">{t("createdWarning")}</span>
 					</div>
 					{/* Ready-to-paste instructions, key included — the dialog is the one
 					    moment the plaintext exists, so it is the only place a complete
 					    brief can be assembled. */}
-					<div className="rounded border border-kumo-line bg-kumo-recessed p-3">
-						<div className="flex items-start justify-between gap-3">
+					<div className="rounded-xl border border-kumo-line bg-kumo-recessed p-3">
+						<div className="flex flex-wrap items-start justify-between gap-3">
 							<div className="min-w-0">
 								<div className="text-sm font-medium text-kumo-default">
 									{t("briefTitle")}
@@ -362,8 +363,9 @@ function RevealKeyDialog({
 								</div>
 							</div>
 							<Button
-								variant="secondary"
+								variant="ghost"
 								size="sm"
+								className="ui-secondary"
 								onClick={handleCopyBrief}
 								icon={
 									briefCopied ? (
@@ -381,8 +383,8 @@ function RevealKeyDialog({
 						</pre>
 					</div>
 				</div>
-				<div className="flex justify-end">
-					<Button variant="primary" size="sm" onClick={onClose}>
+				<div className="ui-actions">
+					<Button variant="ghost" className="ui-primary" size="sm" onClick={onClose}>
 						{t("createdDismiss")}
 					</Button>
 				</div>
@@ -420,46 +422,17 @@ function RevokeKeyDialog({
 	};
 
 	return (
-		<Dialog.Root
+		<ConfirmAction
 			open={target !== null}
-			onOpenChange={(isOpen) => {
-				if (!isOpen) onClose();
-			}}
+			kind="key"
+			title={t("revokeKeyTitle")}
+			action={t("revokeKey")}
+			onClose={onClose}
+			onConfirm={handleRevoke}
+			busy={revokeKey.isPending}
 		>
-			<Dialog size="sm" className="p-6">
-				<Dialog.Title className="text-base font-semibold text-kumo-default">
-					{t("revokeKeyTitle")}
-				</Dialog.Title>
-				<div className="py-4">
-					<div className="flex gap-2 rounded border border-red-200 bg-red-50 p-3 text-sm">
-						<TriangleAlert size={16} className="mt-0.5 shrink-0 text-red-500" />
-						<span className="text-kumo-default">
-							{t("revokeConfirmPrefix")} <strong>“{target?.name}”</strong>
-							{t("revokeConfirmSuffix")}
-						</span>
-					</div>
-				</div>
-				<div className="flex justify-end gap-2">
-					<Button
-						variant="secondary"
-						size="sm"
-						onClick={onClose}
-						disabled={revokeKey.isPending}
-					>
-						{t("common:cancel")}
-					</Button>
-					<Button
-						variant="destructive"
-						size="sm"
-						onClick={handleRevoke}
-						disabled={revokeKey.isPending}
-						loading={revokeKey.isPending}
-					>
-						{revokeKey.isPending ? t("revoking") : t("revokeKey")}
-					</Button>
-				</div>
-			</Dialog>
-		</Dialog.Root>
+			{t("revokeConfirmPrefix")} <strong>“{target?.name}”</strong>{t("revokeConfirmSuffix")}
+		</ConfirmAction>
 	);
 }
 

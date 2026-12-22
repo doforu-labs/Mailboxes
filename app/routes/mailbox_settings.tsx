@@ -4,9 +4,13 @@
 //     https://opensource.org/licenses/Apache-2.0
 // Modifications Copyright (c) 2026 Doforu, distributed under the AGPL-3.0-only (see LICENSE).
 
+import { PaperPlane } from "~/components/MailVisuals";
 import { Badge, Button, Input, Loader, Switch, useKumoToastManager } from "@cloudflare/kumo";
 import {
 	Bot,
+	Eye,
+	EyeOff,
+	SlidersHorizontal,
 	Cpu,
 	RotateCcw,
 } from "lucide-react";
@@ -105,15 +109,16 @@ export default function MailboxSettingsRoute() {
 
 	return (
 		<div className="h-full overflow-y-auto">
-			<div className="mx-auto max-w-2xl px-4 py-4 md:px-8 md:py-6">
-				<h1 className="mb-6 text-lg font-semibold text-kumo-default">{t("title")}</h1>
+			<div className="account-settings ui-fields">
+				<header>
+					<h1>{t("dashboard:boxSettings")}</h1>
+					<PaperPlane />
+				</header>
 
 				<div className="space-y-6">
 					{/* General */}
-					<div className="rounded-lg border border-kumo-line bg-kumo-base p-5">
-						<div className="mb-4 text-sm font-medium text-kumo-default">
-							{t("mailbox.general")}
-						</div>
+					<section>
+						<h2 className="mb-4"><SlidersHorizontal />{t("mailbox.general")}</h2>
 						<div className="space-y-3">
 							<LanguagePreference />
 							<Input
@@ -123,16 +128,13 @@ export default function MailboxSettingsRoute() {
 							/>
 							<Input label={t("mailbox.emailLabel")} type="email" value={mailbox.email} disabled />
 						</div>
-					</div>
+					</section>
 
 					{/* AI Model */}
-					<div className="rounded-lg border border-kumo-line bg-kumo-base p-5">
-						<div className="mb-4 flex items-center justify-between">
-							<div className="flex items-center gap-2">
-								<Cpu size={16} className="text-kumo-subtle" />
-								<span className="text-sm font-medium text-kumo-default">
-									{t("mailbox.aiModelTitle")}
-								</span>
+					<section>
+						<div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+							<div className="flex flex-wrap items-center gap-2">
+								<h2><Cpu />{t("mailbox.aiModelTitle")}</h2>
 								{isCustomAi ? (
 									<Badge variant="primary">{t("mailbox.badgeCustom")}</Badge>
 								) : (
@@ -142,6 +144,7 @@ export default function MailboxSettingsRoute() {
 								)}
 							</div>
 							<Switch
+								aria-label={t("mailbox.aiModelTitle")}
 								checked={useCustomAi}
 								onCheckedChange={(checked) => setUseCustomAi(checked)}
 							/>
@@ -162,7 +165,7 @@ export default function MailboxSettingsRoute() {
 									value={aiModelName}
 									onChange={(e) => setAiModelName(e.target.value)}
 								/>
-								<div className="relative">
+								<div className="account-secret">
 									<Input
 										label={t("mailbox.apiKeyLabel")}
 										type={showAiApiKey ? "text" : "password"}
@@ -173,10 +176,10 @@ export default function MailboxSettingsRoute() {
 									<button
 										type="button"
 										onClick={() => setShowAiApiKey(!showAiApiKey)}
-										className="absolute right-2 top-1/2 -translate-y-1/2 text-kumo-subtle hover:text-kumo-default transition-colors"
+										aria-label={showAiApiKey ? t("mailbox.hideKey") : t("mailbox.showKey")}
 										title={showAiApiKey ? t("mailbox.hideKey") : t("mailbox.showKey")}
 									>
-										{showAiApiKey ? "●" : "○"}
+										{showAiApiKey ? <EyeOff size={17} /> : <Eye size={17} />}
 									</button>
 								</div>
 								<p className="text-xs text-kumo-subtle">
@@ -193,16 +196,13 @@ export default function MailboxSettingsRoute() {
 								/>
 							</p>
 						)}
-					</div>
+					</section>
 
 					{/* AI Agent Prompt */}
-					<div className="rounded-lg border border-kumo-line bg-kumo-base p-5">
-						<div className="mb-4 flex items-center justify-between">
-							<div className="flex items-center gap-2">
-								<Bot size={16} className="text-kumo-subtle" />
-								<span className="text-sm font-medium text-kumo-default">
-									{t("mailbox.agentPromptTitle")}
-								</span>
+					<section>
+						<div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+							<div className="flex flex-wrap items-center gap-2">
+								<h2><Bot />{t("mailbox.agentPromptTitle")}</h2>
 								{isCustomPrompt ? (
 									<Badge variant="primary">{t("mailbox.badgeCustom")}</Badge>
 								) : (
@@ -224,20 +224,21 @@ export default function MailboxSettingsRoute() {
 							{t("mailbox.agentPromptHint")}
 						</p>
 						<textarea
+							aria-label={t("mailbox.agentPromptTitle")}
 							value={agentPrompt}
 							onChange={(e) => setAgentPrompt(e.target.value)}
 							placeholder={PROMPT_PLACEHOLDER}
-							rows={12}
+							rows={7}
 							className="w-full resize-y rounded-lg border border-kumo-line bg-kumo-recessed px-3 py-2 font-mono text-xs text-kumo-default placeholder:text-kumo-subtle focus:outline-none focus:ring-1 focus:ring-kumo-ring leading-relaxed"
 						/>
 						<p className="mt-2 text-xs text-kumo-subtle">
 							{t("mailbox.agentPromptNote")}
 						</p>
-					</div>
+					</section>
 
 					{/* Save */}
 					<div className="flex justify-end">
-						<Button variant="primary" onClick={handleSave} loading={isSaving}>
+						<Button variant="ghost" className="ui-primary" onClick={handleSave} loading={isSaving}>
 							{t("mailbox.saveChanges")}
 						</Button>
 					</div>

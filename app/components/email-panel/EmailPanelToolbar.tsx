@@ -4,7 +4,8 @@
 //     https://opensource.org/licenses/Apache-2.0
 // Modifications Copyright (c) 2026 Doforu, distributed under the AGPL-3.0-only (see LICENSE).
 
-import { Button, Dialog, DropdownMenu } from "@cloudflare/kumo";
+import { Dialog } from "~/components/AppDialog";
+import { Button, DropdownMenu } from "@cloudflare/kumo";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -143,49 +144,46 @@ export default function EmailPanelToolbar({
 			)}
 			<DropdownMenu>
 				<DropdownMenu.Trigger
+					render={<button type="button" />}
 					aria-label={t("moreActions")}
 					title={t("moreActions")}
 					disabled={isSending}
 				>
-					<button type="button">
-						<Ellipsis size={20} />
-					</button>
+					<Ellipsis size={20} aria-hidden="true" />
 				</DropdownMenu.Trigger>
-				<DropdownMenu.Content
-					align="end"
-					className="min-w-48 [&_[role=menuitem]]:gap-2 [&_[role=menuitem]]:min-h-9"
-				>
+				<DropdownMenu.Content align="end" className="desk-actions" collisionPadding={10}>
 					{!isDraftFolder && (
 						<>
 							{canReplyAll && (
-								<DropdownMenu.Item icon={<ReplyAll size={16} />} onClick={onReplyAll}>
+								<DropdownMenu.Item className="desk-action-reply" icon={<ReplyAll size={16} />} onClick={onReplyAll}>
 									{t("replyAll")}
 								</DropdownMenu.Item>
 							)}
 							<DropdownMenu.Item
+								className="desk-action-read"
 								icon={email.read ? <Mail size={16} /> : <MailOpen size={16} />}
 								onClick={onToggleRead}
 							>
 								{email.read ? t("markAsUnread") : t("markAsRead")}
 							</DropdownMenu.Item>
 							{moveToFolders.length > 0 && (
-								<DropdownMenu.Item icon={<FolderIcon size={16} />} onClick={() => setMoving(true)}>
+								<DropdownMenu.Item className="desk-action-move" icon={<FolderIcon size={16} />} onClick={() => setMoving(true)}>
 									{t("moveToFolder")}
 								</DropdownMenu.Item>
 							)}
 							<DropdownMenu.Separator />
 						</>
 					)}
-					<DropdownMenu.Item icon={<Copy size={16} />} onClick={onCopyAll}>
+					<DropdownMenu.Item className="desk-action-copy" icon={<Copy size={16} />} onClick={onCopyAll}>
 						{hasThread ? t("copyThread") : t("copyAll")}
 					</DropdownMenu.Item>
 					{!hasThread && !isDraftFolder && (
-						<DropdownMenu.Item icon={<FileText size={16} />} onClick={onViewSource}>
+						<DropdownMenu.Item className="desk-action-source" icon={<FileText size={16} />} onClick={onViewSource}>
 							{t("viewSource")}
 						</DropdownMenu.Item>
 					)}
 					<DropdownMenu.Separator />
-					<DropdownMenu.Item variant="danger" icon={<Trash2 size={16} />} onClick={onDelete}>
+					<DropdownMenu.Item className="desk-action-delete" variant="danger" icon={<Trash2 size={16} />} onClick={onDelete}>
 						{isDraftFolder
 							? t("mail:discardDraft")
 							: inTrash
@@ -220,9 +218,9 @@ export default function EmailPanelToolbar({
 				</div>
 			)}
 			<Dialog.Root open={moving} onOpenChange={setMoving}>
-				<Dialog size="sm" className="p-5">
-					<Dialog.Title>{t("moveToFolder")}</Dialog.Title>
-					<div className="mt-3 flex flex-col max-h-[55dvh] overflow-y-auto">
+				<Dialog className="ui-scroll">
+					<Dialog.Title icon={FolderIcon}>{t("moveToFolder")}</Dialog.Title>
+					<div className="ui-body ui-pick">
 						{moveToFolders.map((f) => (
 							<Button
 								key={f.id}
@@ -241,10 +239,10 @@ export default function EmailPanelToolbar({
 							</Button>
 						))}
 					</div>
-					<div className="mt-3 flex justify-end">
-						<Button variant="secondary" onClick={() => setMoving(false)}>
+					<div className="ui-actions">
+						<Dialog.Close>
 							{t("common:cancel")}
-						</Button>
+						</Dialog.Close>
 					</div>
 				</Dialog>
 			</Dialog.Root>

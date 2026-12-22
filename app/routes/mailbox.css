@@ -642,3 +642,71 @@
 		opacity: 0;
 	}
 }
+
+.mailroom {
+	.mail-toolbar button[aria-haspopup="menu"][aria-expanded="true"] {
+		color: var(--desk-ink);
+		background: var(--desk-accent);
+	}
+	.search-folder {
+		display: inline-block;
+		flex: none;
+		max-width: 35%;
+		background: var(--desk-surface);
+		color: var(--desk-soft);
+		font-size: 12px;
+		padding: 2px 8px;
+		border-radius: 999px;
+	}
+}
+.account-settings {
+	width: min(100%, 760px);
+	margin-inline: auto;
+	padding: 24px clamp(16px, 4vw, 32px) 48px;
+	font-size: 14px;
+	& header, & h2 { display: flex; gap: 11px; align-items: center; }
+	& header { margin-bottom: 24px; }
+	& h1 {
+		font-size: clamp(23px, 3vw, 30px);
+		letter-spacing: -0.6px;
+		font-weight: 750;
+	}
+	& section {
+		border: 1px solid var(--desk-line);
+		border-radius: 20px;
+		padding: clamp(16px, 3vw, 24px);
+		overflow-wrap: anywhere;
+	}
+	& h2 { font-size: 16px; font-weight: 650; }
+	& h2 svg {
+		border-radius: 50%;
+		flex: none;
+		color: var(--desk-ink);
+		background: #fff1c6;
+		width: 34px;
+		height: 34px;
+		padding: 8px;
+	}
+	& section:nth-child(2) h2 svg { background: #d6f7e9; }
+	& section:nth-child(3) h2 svg { background: #eee5ff; }
+	& p { font-size: 13px; line-height: 1.6; }
+	& textarea { line-height: 1.65; }
+	.account-secret {
+		position: relative;
+		& input { padding-right: 44px; }
+		& button {
+			position: absolute;
+			bottom: 0;
+			right: 0;
+			display: grid;
+			place-items: center;
+			width: 42px;
+			height: 42px;
+			color: var(--desk-soft);
+		}
+	}
+	@media (max-width: 540px) {
+		.desk-plane { width: 64px; }
+		.ui-primary { width: 100%; }
+	}
+}

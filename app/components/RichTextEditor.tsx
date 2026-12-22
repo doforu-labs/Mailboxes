@@ -4,6 +4,7 @@
 //     https://opensource.org/licenses/Apache-2.0
 // Modifications Copyright (c) 2026 Doforu, distributed under the AGPL-3.0-only (see LICENSE).
 
+import { Dialog } from "~/components/AppDialog";
 import { Button, Tooltip } from "@cloudflare/kumo";
 import {
 	RotateCw,
@@ -28,7 +29,7 @@ import { TextStyle } from "@tiptap/extension-text-style";
 import Underline from "@tiptap/extension-underline";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { useCallback, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 interface RichTextEditorProps {
@@ -78,17 +79,7 @@ export default function RichTextEditor({
 		}
 	}, [value, editor]);
 
-	const setLink = useCallback(() => {
-		if (!editor) return;
-		const previousUrl = editor.getAttributes("link").href;
-		const url = window.prompt(t("urlPrompt"), previousUrl);
-		if (url === null) return;
-		if (url === "") {
-			editor.chain().focus().extendMarkRange("link").unsetLink().run();
-			return;
-		}
-		editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
-	}, [editor, t]);
+	const [linkUrl, setLinkUrl] = useState<string | null>(null);
 
 	if (!editor) return null;
 
@@ -181,7 +172,7 @@ export default function RichTextEditor({
 						shape="square"
 						size="sm"
 						icon={<Link size={16} />}
-						onClick={setLink}
+						onClick={() => setLinkUrl(editor.getAttributes("link").href ?? "")}
 						aria-label={t("link")}
 					/>
 				</Tooltip>
@@ -234,6 +225,39 @@ export default function RichTextEditor({
 					/>
 				</Tooltip>
 			</div>
+
+			<Dialog.Root open={linkUrl !== null} onOpenChange={(open) => {
+				if (!open) setLinkUrl(null);
+			}}>
+				<Dialog>
+					<Dialog.Title icon={Link} className="mb-4">{t("link")}</Dialog.Title>
+					<form onSubmit={(event) => {
+						event.preventDefault();
+						// Portal events also bubble to the parent compose form.
+						event.stopPropagation();
+						const href = linkUrl?.trim();
+						const chain = editor.chain().focus().extendMarkRange("link");
+						if (href) chain.setLink({ href }).run();
+						else chain.unsetLink().run();
+						setLinkUrl(null);
+					}}>
+						<label className="grid gap-2">
+							{t("urlPrompt")}
+							<input
+								type="text"
+								inputMode="url"
+								placeholder="https://"
+								value={linkUrl ?? ""}
+								onChange={(event) => setLinkUrl(event.target.value)}
+							/>
+						</label>
+						<div className="ui-actions mt-5">
+							<Dialog.Close type="button">{t("common:cancel")}</Dialog.Close>
+							<button className="ui-primary" type="submit">{t("common:save")}</button>
+						</div>
+					</form>
+				</Dialog>
+			</Dialog.Root>
 
 			{/* Editor content */}
 			<div className="flex-1 overflow-y-auto">

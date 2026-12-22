@@ -27,7 +27,7 @@
 	"createKeyScopeRead": "Read-only",
 	"createKeyScopeReadDescription": "List mailboxes, read, search and thread mail.",
 	"createKeyMailboxes": "Restrict to mailboxes (optional)",
-	"createKeyMailboxesPlaceholder": "support@example.com, legal@example.com",
+	"createKeyMailboxesPlaceholder": "hi@example.com, qa@example.com",
 	"createKeyMailboxesHint": "Comma-separated. Leave empty to let the key reach every mailbox.",
 	"createKeySubmit": "Create",
 	"createKeyCreating": "Creating…",
@@ -36,6 +36,7 @@
 	"createdSaveNow": "This is the only time the full key is shown. Copy it into your client's configuration now.",
 	"createdWarning": "You will not be able to see this key again. If you lose it, revoke this key and create a new one.",
 	"createdDismiss": "I have saved it",
+	"copyKey": "Copy key",
 	"copied": "Copied to clipboard",
 
 	"briefTitle": "Paste this into your agent",

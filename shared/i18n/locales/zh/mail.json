@@ -14,7 +14,7 @@
 	"failed": "发送失败",
 	"deliveryFailed": "投递失败",
 	"deleteEmailTitle": "删除邮件",
-	"deleteEmailDescription": "确定要删除这封邮件吗？此操作无法撤销。",
+	"deleteEmailDescription": "永久删除后，这封邮件将无法恢复。",
 	"emptyInboxTitle": "收件箱是空的",
 	"emptyInboxDescription": "新邮件到达时会显示在这里。发送一封邮件来开启对话吧。",
 	"emptySentTitle": "没有已发送的邮件",
@@ -40,5 +40,9 @@
 	"moveToTrash": "移到已删除",
 	"deleteForever": "永久删除",
 	"discardDraft": "丢弃草稿",
-	"trashConfirm": "将这封邮件移到「已删除」？之后可以移回其他文件夹。"
+	"trashQuestion": "移到「已删除」？",
+	"trashAction": "移到已删除",
+	"trashConfirm": "之后可以从「已删除」中移回收件箱。",
+	"deleteForeverQuestion": "永久删除这封邮件？",
+	"discardHelp": "丢弃后，这封草稿将无法恢复。"
 }

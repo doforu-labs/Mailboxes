@@ -4,7 +4,8 @@
 //     https://opensource.org/licenses/Apache-2.0
 // Modifications Copyright (c) 2026 Doforu, distributed under the AGPL-3.0-only (see LICENSE).
 
-import { Button, Dialog, Tooltip, useKumoToastManager } from "@cloudflare/kumo";
+import { DeleteEmailDialog } from "~/components/DeleteEmailDialog";
+import { Button, Tooltip, useKumoToastManager } from "@cloudflare/kumo";
 import {
 	Archive,
 	Reply,
@@ -140,7 +141,6 @@ export default function EmailListRoute() {
 	const intent = useIntentPrefetch((id: string) =>
 		client.prefetchQuery({ ...emailDetailOptions(mailboxId!, id), retry: false }),
 	);
-	const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
 	const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
 	const updateEmail = useUpdateEmail();
@@ -206,7 +206,6 @@ export default function EmailListRoute() {
 		e.preventDefault();
 		e.stopPropagation();
 		setPendingDeleteId(emailId);
-		setDeleteConfirmOpen(true);
 	};
 
 	const confirmDelete = () => {
@@ -221,7 +220,6 @@ export default function EmailListRoute() {
 			if (permanent) deleteEmail.mutate(target, callbacks);
 			else moveEmail.mutate({ ...target, folderId: Folders.TRASH }, callbacks);
 		}
-		setDeleteConfirmOpen(false);
 		setPendingDeleteId(null);
 	};
 
@@ -413,35 +411,13 @@ export default function EmailListRoute() {
 				)}
 			</div>
 
-			{/* Delete confirmation dialog */}
-			<Dialog.Root
-				open={deleteConfirmOpen}
-				onOpenChange={(isOpen) => {
-					if (!isOpen) {
-						setDeleteConfirmOpen(false);
-						setPendingDeleteId(null);
-					}
-				}}
-			>
-				<Dialog size="sm" className="p-6">
-					<Dialog.Title className="text-base font-semibold mb-1">
-						{deleteLabel}
-					</Dialog.Title>
-					<p className="text-sm text-kumo-subtle mb-5">{permanent ? t("deleteEmailDescription") : t("trashConfirm")}</p>
-					<div className="flex justify-end gap-2">
-						<Dialog.Close
-							render={(props) => (
-								<Button {...props} variant="secondary" size="sm">
-									{t("common:cancel")}
-								</Button>
-							)}
-						/>
-						<Button variant="destructive" size="sm" onClick={confirmDelete}>
-							{deleteLabel}
-						</Button>
-					</div>
-				</Dialog>
-			</Dialog.Root>
+			<DeleteEmailDialog
+				open={pendingDeleteId !== null}
+				mode={folder === Folders.DRAFT ? "draft" : permanent ? "permanent" : "trash"}
+				subject={pendingDeleteId ? emails.find((email) => email.id === pendingDeleteId)?.subject : null}
+				onClose={() => setPendingDeleteId(null)}
+				onConfirm={confirmDelete}
+			/>
 
 			<MailPagination page={page} setPage={setPage} perPage={PAGE_SIZE} totalCount={totalCount} />
 		</MailboxView>

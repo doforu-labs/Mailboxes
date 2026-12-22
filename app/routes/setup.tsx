@@ -2,8 +2,8 @@
 // Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0-only).
 //     See the LICENSE file or https://www.gnu.org/licenses/agpl-3.0.txt
 
+import { EntryPage } from "~/components/EntryPage";
 import { Button, Input, Loader, Text } from "@cloudflare/kumo";
-import { Mail } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { type MetaArgs } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -73,79 +73,60 @@ export default function SetupRoute() {
 	}
 
 	return (
-		<div className="flex min-h-screen items-center justify-center bg-kumo-recessed px-4 py-10">
-			<div className="w-full max-w-sm">
-				<div className="rounded-xl border border-kumo-line bg-kumo-base p-8 shadow-sm">
-					{/* Brand */}
-					<div className="mb-6 flex flex-col items-center gap-3">
-						<div className="flex h-12 w-12 items-center justify-center rounded-xl bg-kumo-fill text-kumo-default">
-							<Mail size={24} />
-						</div>
-						<div className="text-center">
-							<h1 className="m-0 text-xl font-bold text-kumo-default">
-								{t("setupTitle")}
-							</h1>
-							<p className="mt-1 text-sm text-kumo-subtle">
-								{t("setupSubtitle")}
-							</p>
-						</div>
-					</div>
+		<EntryPage
+			title={t("setupTitle")}
+			description={t("setupSubtitle")}
+			footer={t("footer")}
+		>
+			<form onSubmit={handleSubmit} className="grid gap-4">
+				<Input
+					label={t("username")}
+					autoComplete="username"
+					value={username}
+					onChange={(e) => setUsername(e.target.value)}
+					required
+					autoFocus
+				/>
+				<Input
+					label={t("password")}
+					type="password"
+					placeholder={t("setupPasswordPlaceholder", { n: MIN_PASSWORD_LENGTH })}
+					autoComplete="new-password"
+					value={password}
+					onChange={(e) => setPassword(e.target.value)}
+					required
+				/>
+				<Input
+					label={t("confirmPassword")}
+					type="password"
+					placeholder={t("passwordPlaceholder")}
+					autoComplete="new-password"
+					value={confirm}
+					onChange={(e) => setConfirm(e.target.value)}
+					required
+				/>
 
-					<form onSubmit={handleSubmit} className="grid gap-4">
-						<Input
-							label={t("username")}
-							autoComplete="username"
-							value={username}
-							onChange={(e) => setUsername(e.target.value)}
-							required
-							autoFocus
-						/>
-						<Input
-							label={t("password")}
-							type="password"
-							placeholder={t("setupPasswordPlaceholder", { n: MIN_PASSWORD_LENGTH })}
-							autoComplete="new-password"
-							value={password}
-							onChange={(e) => setPassword(e.target.value)}
-							required
-						/>
-						<Input
-							label={t("confirmPassword")}
-							type="password"
-							placeholder={t("passwordPlaceholder")}
-							autoComplete="new-password"
-							value={confirm}
-							onChange={(e) => setConfirm(e.target.value)}
-							required
-						/>
+				{error && (
+					<Text variant="error" size="sm">
+						{error}
+					</Text>
+				)}
 
-						{error && (
-							<Text variant="error" size="sm">
-								{error}
-							</Text>
-						)}
-
-						<Button
-							type="submit"
-							variant="primary"
-							className="mt-1 w-full"
-							disabled={isSubmitting}
-						>
-							{isSubmitting ? (
-								<span className="inline-flex items-center gap-2">
-									<Loader size="sm" /> {t("creating")}
-								</span>
-							) : (
-								t("createAdminAccount")
-							)}
-						</Button>
-					</form>
-				</div>
-
-				<p className="mt-4 text-center text-xs text-kumo-subtle">
-					{t("footer")}
-				</p>
-			</div>
-		</div>
+				<Button
+					type="submit"
+					variant="ghost"
+					className="ui-primary"
+					disabled={isSubmitting}
+				>
+					{isSubmitting ? (
+						<span className="inline-flex items-center gap-2">
+							<Loader size="sm" /> {t("creating")}
+						</span>
+					) : (
+						t("createAdminAccount")
+					)}
+				</Button>
+			</form>
+		</EntryPage>
 	);
 }

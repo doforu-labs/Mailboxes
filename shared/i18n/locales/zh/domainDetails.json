@@ -66,17 +66,17 @@
 	"domainNotFoundTitle": "未找到域名",
 	"domainNotFoundDescription": "您要查找的域名不存在或已被删除。",
 
-	"catchAllTitle": "全收邮箱",
+	"catchAllTitle": "全接收邮箱",
 	"catchAllRoutedPrefix": "发往 ",
 	"catchAllRoutedSuffix": " 上未知地址的邮件将转发至 ",
 	"catchAllNonePrefix": "尚未为 ",
-	"catchAllNoneSuffix": " 配置全收邮箱。未知地址的邮件将被丢弃。",
+	"catchAllNoneSuffix": " 配置全接收邮箱。未知地址的邮件将被丢弃。",
 	"catchAllEdit": "编辑",
 	"catchAllConfigure": "配置",
 
 	"dangerZoneTitle": "危险区域",
-	"dangerZoneDescription": "永久删除此域名及其所有相关配置。此操作无法撤销。",
+	"dangerZoneDescription": "删除域名将永久删除该域名下的所有邮箱和邮件。",
 	"deleteDomain": "删除域名",
-	"deleteDomainConfirmPrefix": "确定要删除 ",
-	"deleteDomainConfirmSuffix": " 吗？这将移除所有 DNS 记录，且无法撤销。"
+	"deleteDomainQuestion": "删除这个域名？",
+	"deleteDomainHelp": "该域名下的所有邮箱、邮件、附件和 AI 对话记录都将永久删除，无法恢复。"
 }

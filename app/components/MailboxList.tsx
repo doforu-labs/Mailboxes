@@ -171,16 +171,22 @@ export default function MailboxList({ items, sort, changeSort, readOnly, onDelet
 								}}
 							>
 								<DropdownMenu.Trigger
+									render={<button type="button" />}
 									className="desk-more"
 									aria-label={t("more", { email: box.email })}
 								>
-									<Ellipsis size={18} />
+									<Ellipsis size={18} aria-hidden="true" />
 								</DropdownMenu.Trigger>
-								<DropdownMenu.Content anchor={anchor} align={anchor ? "start" : "end"}>
+								<DropdownMenu.Content
+									className="desk-actions"
+									anchor={anchor}
+									align={anchor ? "start" : "end"}
+									collisionPadding={10}
+								>
 									{!readOnly && (
 										<DropdownMenu.Item
-											className="min-h-9 gap-2"
-											icon={<MailOpen size={15} />}
+											className="desk-action-read"
+											icon={<MailOpen aria-hidden="true" />}
 											disabled={!count || (markRead.isPending && markRead.variables === box.id)}
 											onClick={() => markInboxRead(box)}
 										>
@@ -188,15 +194,15 @@ export default function MailboxList({ items, sort, changeSort, readOnly, onDelet
 										</DropdownMenu.Item>
 									)}
 									<DropdownMenu.Item
-										className="min-h-9 gap-2"
-										icon={<Copy size={15} />}
+										className="desk-action-copy"
+										icon={<Copy aria-hidden="true" />}
 										onClick={() => copy(box.email)}
 									>
 										{t("copyAddress")}
 									</DropdownMenu.Item>
 									<DropdownMenu.LinkItem
-										className="min-h-9 gap-2"
-										icon={<Settings size={15} />}
+										className="desk-action-settings"
+										icon={<Settings aria-hidden="true" />}
 										href={path + "/settings"}
 									>
 										{t("boxSettings")}
@@ -205,8 +211,8 @@ export default function MailboxList({ items, sort, changeSort, readOnly, onDelet
 										<>
 											<DropdownMenu.Separator />
 											<DropdownMenu.Item
-												className="min-h-9 gap-2"
-												icon={<Trash2 size={15} />}
+												className="desk-action-delete"
+												icon={<Trash2 aria-hidden="true" />}
 												variant="danger"
 												onClick={() => onDelete(box)}
 											>

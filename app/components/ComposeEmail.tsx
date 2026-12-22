@@ -4,7 +4,8 @@
 //     https://opensource.org/licenses/Apache-2.0
 // Modifications Copyright (c) 2026 Doforu, distributed under the AGPL-3.0-only (see LICENSE).
 
-import { Banner, Button, Dialog, Input, Text } from "@cloudflare/kumo";
+import { Dialog } from "~/components/AppDialog";
+import { Banner, Button, Input, Text } from "@cloudflare/kumo";
 import { Save, Send } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
@@ -47,8 +48,8 @@ export default function ComposeEmail() {
 			open={isComposeModalOpen}
 			onOpenChange={(open) => !open && !isSending && closeComposeModal()}
 		>
-			<Dialog size="lg" className="p-6 max-h-[85vh] overflow-y-auto">
-				<Dialog.Title className="text-lg font-semibold mb-5">
+			<Dialog size="lg">
+				<Dialog.Title icon={Send} className="text-lg font-semibold mb-5">
 					{formTitle}
 				</Dialog.Title>
 				<form onSubmit={(e) => handleSend(e, closeComposeModal)} className="space-y-4">
@@ -110,7 +111,7 @@ export default function ComposeEmail() {
 						</Text>
 						<RichTextEditor value={body} onChange={setBody} />
 					</div>
-					<div className="flex justify-between items-center pt-2">
+					<div className="flex flex-wrap justify-between items-center gap-2 pt-2">
 						<Button
 							type="button"
 							variant="ghost"
@@ -123,7 +124,7 @@ export default function ComposeEmail() {
 						<div className="flex items-center gap-2">
 							<Button
 								type="button"
-								variant="secondary"
+								variant="ghost" className="ui-secondary"
 								size="sm"
 								loading={isSavingDraft}
 								disabled={isSending}
@@ -134,7 +135,7 @@ export default function ComposeEmail() {
 							</Button>
 							<Button
 								type="submit"
-								variant="primary"
+								variant="ghost" className="ui-primary"
 								size="sm"
 								loading={isSending}
 								disabled={isSavingDraft || isSending}

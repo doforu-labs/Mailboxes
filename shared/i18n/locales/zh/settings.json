@@ -5,7 +5,7 @@
 	"languageHint": "切换后立即生效，适用于此浏览器中的所有邮箱。",
 	"cloudflareTitle": "Cloudflare",
 	"keysTitle": "API 密钥",
-	"domainsIntro": "管理收发邮件的域名、DNS 记录和兜底邮箱。",
+	"domainsIntro": "管理收发邮件的域名、DNS 记录和全接收邮箱。",
 	"cloudflareIntro": "连接 Cloudflare，让 Mailboxes 配置 DNS 和邮件路由。",
 	"keysIntro": "为 AI 助手和 MCP 客户端分配邮箱访问权限。",
 	"backToDomains": "返回域名列表",
@@ -50,7 +50,7 @@
 	"domains": {
 		"addDomain": "添加域名",
 		"empty": "尚未配置任何域名。",
-		"catchAll": "全部接收（Catch-all）：{{mailbox}}"
+		"catchAll": "全接收：{{mailbox}}"
 	},
 
 	"platform": {

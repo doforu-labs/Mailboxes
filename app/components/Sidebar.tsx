@@ -4,8 +4,9 @@
 //     https://opensource.org/licenses/Apache-2.0
 // Modifications Copyright (c) 2026 Doforu, distributed under the AGPL-3.0-only (see LICENSE).
 
+import { Dialog } from "~/components/AppDialog";
 import { MailboxIcon } from "./MailVisuals";
-import { Button, Dialog, Input, Tooltip } from "@cloudflare/kumo";
+import { Button, Input, Tooltip } from "@cloudflare/kumo";
 import { Archive, FilePen, Folder, Send, Pencil, Plus, Trash2, Inbox } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -252,8 +253,8 @@ export default function Sidebar() {
 
 			{/* Create folder dialog */}
 			<Dialog.Root open={isCreateFolderOpen} onOpenChange={setIsCreateFolderOpen}>
-				<Dialog size="sm" className="p-6">
-					<Dialog.Title className="text-base font-semibold mb-4">
+				<Dialog>
+					<Dialog.Title icon={Folder} className="text-base font-semibold mb-4">
 						{t("sidebar.createFolder")}
 					</Dialog.Title>
 					<form onSubmit={handleCreateFolder} className="space-y-4">
@@ -264,15 +265,15 @@ export default function Sidebar() {
 							onChange={(e) => setNewFolderName(e.target.value)}
 							required
 						/>
-						<div className="flex justify-end gap-2">
+						<div className="ui-actions">
 							<Dialog.Close
 								render={(props) => (
-									<Button {...props} variant="secondary" size="sm">
+									<Button {...props} variant="ghost" className="ui-secondary" size="sm">
 										{t("common:cancel")}
 									</Button>
 								)}
 							/>
-							<Button type="submit" variant="primary" size="sm" disabled={!newFolderName.trim()}>
+							<Button type="submit" variant="ghost" className="ui-primary" size="sm" disabled={!newFolderName.trim()}>
 								{t("common:create")}
 							</Button>
 						</div>

@@ -14,7 +14,7 @@
 	"failed": "Failed",
 	"deliveryFailed": "Delivery failed",
 	"deleteEmailTitle": "Delete Email",
-	"deleteEmailDescription": "Are you sure you want to delete this email? This action cannot be undone.",
+	"deleteEmailDescription": "Once deleted, this message cannot be recovered.",
 	"emptyInboxTitle": "Your inbox is empty",
 	"emptyInboxDescription": "New emails will appear here when they arrive. Send an email to get the conversation started.",
 	"emptySentTitle": "No sent emails",
@@ -40,5 +40,9 @@
 	"moveToTrash": "Move message to Trash",
 	"deleteForever": "Delete permanently",
 	"discardDraft": "Discard draft",
-	"trashConfirm": "Move this message to Trash? You can restore it later."
+	"trashQuestion": "Move this message to Trash?",
+	"trashAction": "Move to Trash",
+	"trashConfirm": "You can move it back to your inbox later.",
+	"deleteForeverQuestion": "Permanently delete this message?",
+	"discardHelp": "Once discarded, this draft cannot be recovered."
 }

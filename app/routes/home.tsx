@@ -4,9 +4,9 @@
 //     https://opensource.org/licenses/Apache-2.0
 // Modifications Copyright (c) 2026 Doforu, distributed under the AGPL-3.0-only (see LICENSE).
 
-import { Button, Dialog, Input, Loader, Text, useKumoToastManager } from "@cloudflare/kumo";
-import { Dialog as DeleteDialog } from "@cloudflare/kumo/primitives/dialog";
-import { CircleAlert, Globe, Inbox, LogOut, Menu, Plus, Search, Settings, Trash2, X } from "lucide-react";
+import { ConfirmAction, Dialog } from "~/components/AppDialog";
+import { Button, Input, Loader, Text, useKumoToastManager } from "@cloudflare/kumo";
+import { CircleAlert, Globe, Inbox, MailPlus, LogOut, Menu, Plus, Search, Settings, X } from "lucide-react";
 import { type FormEvent, useRef, useState } from "react";
 import { Link as RouterLink, type MetaArgs, useRouteLoaderData } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -344,8 +344,8 @@ export default function HomeRoute() {
 					if (!isCreating) setIsCreateOpen(open);
 				}}
 			>
-				<Dialog size="sm" className="p-6">
-					<Dialog.Title className="text-base font-semibold mb-5">
+				<Dialog>
+					<Dialog.Title icon={MailPlus} className="mb-5">
 						{t("createDialogTitle")}
 					</Dialog.Title>
 					<form onSubmit={handleCreate} className="space-y-4">
@@ -361,23 +361,19 @@ export default function HomeRoute() {
 							>
 								{t("emailAddressLabel")}
 							</label>
-							<div className="flex items-center">
+							<div className="ui-address">
 								<input
 									id="mailbox-local"
 									type="text"
-									className="h-7 min-w-0 flex-1 rounded-l-md border border-kumo-hairline border-r-0 bg-kumo-control px-2 text-xs text-kumo-default placeholder:text-kumo-subtle focus:outline-none"
 									placeholder={t("emailLocalPartPlaceholder")}
 									value={localPart}
 									onChange={(e) => setLocalPart(e.target.value)}
 									required
 								/>
-								<span className="flex h-7 shrink-0 items-center border-y border-kumo-hairline bg-kumo-control px-1 text-xs text-kumo-subtle">
-									@
-								</span>
+								<span>@</span>
 								{domains.length > 0 ? (
 									<select
 										aria-label={t("selectDomainPlaceholder")}
-										className="h-7 min-w-0 flex-1 appearance-none rounded-r-md border border-kumo-hairline border-l-0 bg-kumo-control px-2 pr-4 text-xs text-kumo-default focus:outline-none"
 										value={selectedDomain}
 										onChange={(e) => setSelectedDomain(e.target.value)}
 										required
@@ -411,15 +407,15 @@ export default function HomeRoute() {
 								onChange={(e) => setNewName(e.target.value)}
 							/>
 						)}
-						<div className="flex justify-end gap-2 pt-2">
+						<div className="ui-actions pt-2">
 							<Dialog.Close
 								render={(props) => (
-									<Button {...props} variant="secondary" size="sm">
+									<Button {...props} disabled={isCreating} variant="ghost" className="ui-secondary" size="sm">
 										{t("common:cancel")}
 									</Button>
 								)}
 							/>
-							<Button type="submit" variant="primary" size="sm" loading={isCreating}>
+							<Button type="submit" variant="ghost" className="ui-primary" size="sm" loading={isCreating}>
 								{t("common:create")}
 							</Button>
 						</div>
@@ -427,45 +423,40 @@ export default function HomeRoute() {
 				</Dialog>
 			</Dialog.Root>
 
-			<DeleteDialog.Root
-				open={!!mailboxToDelete}
-				onOpenChange={(open) => {
+			{catchDomain && mailboxToDelete ? (
+				<Dialog.Root open onOpenChange={(open) => {
 					if (!open && !isDeleting) setMailboxToDelete(null);
-				}}
-			>
-				<DeleteDialog.Portal>
-					<DeleteDialog.Backdrop className="desk-delete-backdrop" />
-					<DeleteDialog.Popup className="desk-delete">
-						{mailboxToDelete && <MailboxIcon email={mailboxToDelete.email} />}
-						<DeleteDialog.Title>
-							{t(catchDomain ? "catchAllInUse" : "deleteQuestion")}
-						</DeleteDialog.Title>
-						<DeleteDialog.Description>
-							<bdi dir="ltr">{mailboxToDelete?.email}</bdi>
-							{t(catchDomain ? "catchAllHelp" : "deleteHelp")}
-						</DeleteDialog.Description>
-						<div className="desk-delete-actions">
-							<DeleteDialog.Close disabled={isDeleting}>{t("common:cancel")}</DeleteDialog.Close>
-							{catchDomain ? (
-								<RouterLink to={`/settings/domains/${catchDomain.id}`}>
-									{t("domainSettings")}
-								</RouterLink>
-							) : (
-								<button
-									type="button"
-									className="desk-delete-confirm"
-									disabled={!canDelete || isDeleting}
-									aria-busy={isDeleting}
-									onClick={handleDelete}
-								>
-									{isDeleting ? <Loader size="sm" /> : <Trash2 size={16} aria-hidden="true" />}
-									{t("deleteDialogTitle")}
-								</button>
-							)}
+				}}>
+					<Dialog className="ui-confirm">
+						<MailboxIcon email={mailboxToDelete.email} />
+						<Dialog.Title>{t("catchAllInUse")}</Dialog.Title>
+						<Dialog.Description>
+							<bdi className="ui-confirm-subject" dir="ltr">{mailboxToDelete.email}</bdi>
+							{t("catchAllHelp")}
+						</Dialog.Description>
+						<div className="ui-actions">
+							<Dialog.Close disabled={isDeleting}>{t("common:cancel")}</Dialog.Close>
+							<RouterLink className="ui-primary" to={`/settings/domains/${catchDomain.id}`}>
+								{t("domainSettings")}
+							</RouterLink>
 						</div>
-					</DeleteDialog.Popup>
-				</DeleteDialog.Portal>
-			</DeleteDialog.Root>
+					</Dialog>
+				</Dialog.Root>
+			) : (
+				<ConfirmAction
+					open={!!mailboxToDelete}
+					kind="mailbox"
+					title={t("deleteQuestion")}
+					subject={mailboxToDelete?.email}
+					action={t("deleteDialogTitle")}
+					busy={isDeleting}
+					disabled={!canDelete}
+					onClose={() => setMailboxToDelete(null)}
+					onConfirm={handleDelete}
+				>
+					{t("deleteHelp")}
+				</ConfirmAction>
+			)}
 		</>
 	);
 }

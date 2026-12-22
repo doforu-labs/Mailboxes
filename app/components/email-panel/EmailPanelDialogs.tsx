@@ -3,7 +3,8 @@
 //     https://opensource.org/licenses/Apache-2.0
 // Distributed here as part of a work licensed under the AGPL-3.0-only (see LICENSE).
 
-import { Button, Dialog } from "@cloudflare/kumo";
+import { Dialog } from "~/components/AppDialog";
+import { Download, FileText, Image } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { downloadFile } from "~/lib/utils";
 import type { Email } from "~/types";
@@ -74,47 +75,22 @@ export default function EmailPanelDialogs({
 					if (!open) onCloseSource();
 				}}
 			>
-				<Dialog size="lg">
-					<Dialog.Title>
-						{t("source.title")}
-						{sourceViewEmail && (
-							<span className="text-sm font-normal text-kumo-subtle ml-2">
-								{sourceViewEmail.subject}
-							</span>
-						)}
-					</Dialog.Title>
-					{sourceViewEmail && (
-						<div className="mt-4 max-h-[60vh] overflow-y-auto">
-							<table className="w-full text-sm border-collapse">
-								<tbody>
-									{sourceHeaders.map((header, idx) => (
-										<tr
-											key={`${header.key}-${idx}`}
-											className={idx % 2 === 0 ? "bg-kumo-tint/50" : ""}
-										>
-											<td className="py-1.5 px-3 font-mono font-semibold text-kumo-default whitespace-nowrap align-top w-[160px]">
-												{header.key}
-											</td>
-											<td className="py-1.5 px-3 font-mono text-kumo-subtle break-all">
-												{header.value}
-											</td>
-										</tr>
-									))}
-								</tbody>
-							</table>
-							{sourceHeaders.length === 0 && (
-								<p className="text-sm text-kumo-subtle text-center py-8">
-									{t("source.noHeaders")}
-								</p>
-							)}
-						</div>
-					)}
-					<div className="flex justify-end mt-4">
-						<Dialog.Close>
-							<Button variant="secondary" size="sm">
-								{t("common:close")}
-							</Button>
-						</Dialog.Close>
+				<Dialog size="lg" className="ui-scroll">
+					<Dialog.Title icon={FileText}>{t("source.title")}</Dialog.Title>
+					<div className="ui-body">
+						{sourceViewEmail?.subject && <p className="mb-3 font-semibold">{sourceViewEmail.subject}</p>}
+						<dl className="ui-headers">
+							{sourceHeaders.map((header, idx) => (
+								<div key={`${header.key}-${idx}`}>
+									<dt>{header.key}</dt>
+									<dd>{header.value}</dd>
+								</div>
+							))}
+						</dl>
+						{!sourceHeaders.length && <p className="text-kumo-subtle">{t("source.noHeaders")}</p>}
+					</div>
+					<div className="ui-actions">
+						<Dialog.Close className="ui-primary">{t("common:close")}</Dialog.Close>
 					</div>
 				</Dialog>
 			</Dialog.Root>
@@ -125,34 +101,25 @@ export default function EmailPanelDialogs({
 					if (!open) onClosePreview();
 				}}
 			>
-				<Dialog size="lg">
-					<Dialog.Title>{previewImage?.filename}</Dialog.Title>
-					{previewImage && (
-						<div className="mt-4 flex flex-col items-center justify-center bg-kumo-tint/30 rounded-lg p-4 min-h-[200px]">
+				<Dialog size="lg" className="ui-scroll">
+					<Dialog.Title icon={Image}>{previewImage?.filename}</Dialog.Title>
+					<div className="ui-body">
+						{previewImage && (
 							<img
 								src={previewImage.url}
 								alt={previewImage.filename}
-								className="max-w-full max-h-[70vh] object-contain rounded shadow-sm"
+								className="mx-auto max-w-full max-h-[60dvh] rounded-xl object-contain"
 							/>
-						</div>
-					)}
-					<div className="flex justify-between items-center mt-4">
-						<Button
-							variant="secondary"
-							size="sm"
-							onClick={() => {
-								if (previewImage) {
-									downloadFile(previewImage.url, previewImage.filename);
-								}
-							}}
-						>
+						)}
+					</div>
+					<div className="ui-actions">
+						<button type="button" onClick={() => {
+							if (previewImage) downloadFile(previewImage.url, previewImage.filename);
+						}}>
+							<Download size={16} aria-hidden="true" />
 							{t("source.downloadOriginal")}
-						</Button>
-						<Dialog.Close>
-							<Button variant="primary" size="sm">
-								{t("common:close")}
-							</Button>
-						</Dialog.Close>
+						</button>
+						<Dialog.Close className="ui-primary">{t("common:close")}</Dialog.Close>
 					</div>
 				</Dialog>
 			</Dialog.Root>

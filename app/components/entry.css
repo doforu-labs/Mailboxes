@@ -1,0 +1,59 @@
+/* Copyright (c) 2026 Doforu. AGPL-3.0-only. */
+.demo-content > .entry-page { min-height: 100%; }
+.entry-page {
+	display: grid;
+	place-items: center;
+	grid-template-columns: minmax(0, 1fr);
+	min-height: 100dvh;
+	padding: 66px 16px 44px;
+	color: light-dark(#26242b, #faf8fa);
+	background: radial-gradient(ellipse at 50% 25%, light-dark(#fff3cc, #342d24), transparent 62%),
+		light-dark(#faf9f6, #19181c);
+	font-size: 14px;
+	.entry-wrap {
+		width: min(100%, 408px);
+		min-width: 0;
+	}
+	.entry-card {
+		padding: clamp(24px, 5vw, 38px);
+		border-radius: 28px;
+		background: var(--color-kumo-base);
+		border: 1px solid var(--desk-line);
+		box-shadow: 0 16px 52px #3e311411, 0 2px 6px #291e0f06;
+	}
+	& header {
+		text-align: center;
+		margin-bottom: 26px;
+		overflow-wrap: anywhere;
+	}
+	.entry-mark {
+		width: 56px;
+		height: 56px;
+		margin: 0 auto 18px;
+		position: relative;
+	}
+	.entry-mark img { border-radius: 15px; }
+	.desk-plane {
+		position: absolute;
+		width: min(80px, 19vw);
+		left: 105%;
+		top: -6px;
+	}
+	& h1 {
+		font-weight: 750;
+		font-size: 28px;
+		letter-spacing: -0.8px;
+		line-height: 1.25;
+	}
+	& header p, .entry-footer {
+		color: var(--desk-soft);
+		line-height: 1.6;
+		margin-top: 8px;
+	}
+	.entry-footer {
+		font-size: 12px;
+		text-align: center;
+		margin-top: 20px;
+	}
+	& .ui-primary { width: 100%; min-height: 46px; margin-top: 5px; }
+}

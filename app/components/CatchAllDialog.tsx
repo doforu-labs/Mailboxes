@@ -4,9 +4,10 @@
 //     https://opensource.org/licenses/Apache-2.0
 // Modifications Copyright (c) 2026 Doforu, distributed under the AGPL-3.0-only (see LICENSE).
 
+import { Inbox } from "lucide-react";
+import { Dialog } from "~/components/AppDialog";
 import {
 	Button,
-	Dialog,
 	Input,
 	useKumoToastManager,
 } from "@cloudflare/kumo";
@@ -76,11 +77,11 @@ export function CatchAllDialog({ domain, open, onClose }: CatchAllDialogProps) {
 		<Dialog.Root
 			open={open}
 			onOpenChange={(isOpen) => {
-				if (!isOpen) onClose();
+				if (!isOpen && !isSaving) onClose();
 			}}
 		>
-			<Dialog size="sm" className="p-6">
-				<Dialog.Title className="text-base font-semibold mb-1">
+			<Dialog>
+				<Dialog.Title icon={Inbox} className="text-base font-semibold mb-1">
 					{t("catchAllMailboxTitle")}
 				</Dialog.Title>
 				<p className="text-sm text-kumo-subtle mb-5">
@@ -91,12 +92,14 @@ export function CatchAllDialog({ domain, open, onClose }: CatchAllDialogProps) {
 
 				<div className="space-y-4">
 					<div>
-						<label className="block text-sm font-medium text-kumo-default mb-1.5">
+						<label htmlFor="catch-all-address" className="block text-sm font-medium text-kumo-default mb-1.5">
 							{domain.catch_all_mailbox
 								? t("catchAllLabel", { mailbox: domain.catch_all_mailbox })
 								: t("catchAllDisabledLabel")}
 						</label>
 						<Input
+							id="catch-all-address"
+							aria-label={t("catchAllMailboxTitle")}
 							placeholder={t("catchAllPlaceholder", { domain: domain.name })}
 							size="sm"
 							value={inputValue}
@@ -109,16 +112,16 @@ export function CatchAllDialog({ domain, open, onClose }: CatchAllDialogProps) {
 							{t("catchAllInputHintSuffix")}
 						</p>
 					</div>
-					<div className="flex justify-end gap-2 pt-2">
+					<div className="ui-actions pt-2">
 						<Dialog.Close
 							render={(props) => (
-								<Button {...props} variant="secondary" size="sm">
+								<Button {...props} disabled={isSaving} variant="ghost" className="ui-secondary" size="sm">
 									{t("common:cancel")}
 								</Button>
 							)}
 						/>
 						<Button
-							variant="primary"
+							variant="ghost" className="ui-primary"
 							size="sm"
 							loading={isSaving}
 							disabled={isSaving}

@@ -4,6 +4,7 @@
 //     https://opensource.org/licenses/Apache-2.0
 // Modifications Copyright (c) 2026 Doforu, distributed under the AGPL-3.0-only (see LICENSE).
 
+import { DeleteEmailDialog } from "~/components/DeleteEmailDialog";
 import { useKumoToastManager } from "@cloudflare/kumo";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -62,6 +63,7 @@ export default function EmailPanel({ emailId, navigation }: { emailId: string; n
 	const { startCompose, isComposing } = useUIStore();
 	const toastManager = useKumoToastManager();
 	const [isSending, setIsSending] = useState(false);
+	const [pendingDelete, setPendingDelete] = useState<Email | null>(null);
 	const [sourceViewEmail, setSourceViewEmail] = useState<Email | null>(null);
 	const [expandedMessages, setExpandedMessages] = useState<Set<string>>(new Set());
 	const [previewImage, setPreviewImage] = useState<{ url: string; filename: string } | null>(null);
@@ -80,7 +82,10 @@ export default function EmailPanel({ emailId, navigation }: { emailId: string; n
 
 	// The toolbar operates on the selected message, including when search
 	// opens an older message and the rest of its thread arrives later.
-	useEffect(() => { setExpandedMessages(new Set([emailId])); }, [emailId]);
+	useEffect(() => {
+		setExpandedMessages(new Set([emailId]));
+		setPendingDelete(null);
+	}, [emailId]);
 
 	const toggleExpand = (msgId: string) => { setExpandedMessages((prev) => { const next = new Set(prev); if (next.has(msgId)) next.delete(msgId); else next.add(msgId); return next; }); };
 
@@ -119,12 +124,11 @@ export default function EmailPanel({ emailId, navigation }: { emailId: string; n
 	};
 	const handleDelete = () => {
 		if (!mailboxId) return;
-		if (isDraftFolder) return handleDeleteDraft();
-		if (activeFolder !== Folders.TRASH) return handleMove(Folders.TRASH);
-		if (window.confirm(t("mail:deleteEmailDescription"))) {
-			deleteEmailMut.mutate({ mailboxId, id: emailId }, { onSuccess, onError });
-		}
+		if (!isDraftFolder && activeFolder !== Folders.TRASH) return handleMove(Folders.TRASH);
+		setPendingDelete(email);
 	};
+	const discardDraft = pendingDelete?.folder_id === Folders.DRAFT ||
+		(isDraftFolder && pendingDelete?.id === emailId);
 
 	// 正文渲染在沙箱 iframe（无 allow-same-origin）里，选区和 Ctrl+A 都是 per-document 的，
 	// 所以键盘永远只能拿到「iframe 里的正文」或「父页面的 UI」其中一个。这里把整封邮件
@@ -155,10 +159,14 @@ export default function EmailPanel({ emailId, navigation }: { emailId: string; n
 		else { startCompose({ mode: "new", originalEmail: undefined, draftEmail: target }); }
 	};
 
-	const handleDeleteDraft = (draftMsg?: Email) => {
-		const target = draftMsg || email;
-		if (!mailboxId) return;
-		if (!window.confirm(t("desc.confirmDiscardDraft"))) return;
+	const confirmDelete = () => {
+		if (!mailboxId || !pendingDelete) return;
+		const target = pendingDelete;
+		setPendingDelete(null);
+		if (!discardDraft) {
+			deleteEmailMut.mutate({ mailboxId, id: target.id }, { onSuccess, onError });
+			return;
+		}
 		deleteEmailMut.mutate({ mailboxId, id: target.id }, {
 			onSuccess: () => {
 				toastManager.add({ title: t("desc.draftDiscarded") });
@@ -275,7 +283,7 @@ export default function EmailPanel({ emailId, navigation }: { emailId: string; n
 								onToggleExpand={() => toggleExpand(msg.id)}
 								onSendDraft={showDraftActions ? () => handleSendDraft(msg) : undefined}
 								onEditDraft={showDraftActions ? () => handleEditDraft(msg) : undefined}
-								onDeleteDraft={showDraftActions ? () => handleDeleteDraft(msg) : undefined}
+								onDeleteDraft={showDraftActions ? () => setPendingDelete(msg) : undefined}
 								onViewSource={() => setSourceViewEmail(msg)}
 								onPreviewImage={(url, filename) =>
 									setPreviewImage({ url, filename })
@@ -294,6 +302,13 @@ export default function EmailPanel({ emailId, navigation }: { emailId: string; n
 				)}
 			</div>
 
+			<DeleteEmailDialog
+				open={pendingDelete !== null}
+				mode={discardDraft ? "draft" : "permanent"}
+				subject={pendingDelete?.subject}
+				onClose={() => setPendingDelete(null)}
+				onConfirm={confirmDelete}
+			/>
 			<EmailPanelDialogs
 				sourceViewEmail={sourceViewEmail}
 				previewImage={previewImage}

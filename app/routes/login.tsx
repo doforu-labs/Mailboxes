@@ -2,6 +2,7 @@
 // Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0-only).
 //     See the LICENSE file or https://www.gnu.org/licenses/agpl-3.0.txt
 
+import { EntryPage } from "~/components/EntryPage";
 import { Button, Input, Loader, Text } from "@cloudflare/kumo";
 import { type FormEvent, useState } from "react";
 import { type MetaArgs, useRouteLoaderData } from "react-router";
@@ -70,114 +71,79 @@ export default function LoginRoute() {
 	}
 
 	return (
-		<div className="flex min-h-screen items-center justify-center bg-kumo-recessed px-4">
-			<div className="w-full max-w-sm">
-				<div className="rounded-xl border border-kumo-line bg-kumo-base p-8 shadow-sm">
-					{/* Brand */}
-					<div className="mb-6 flex flex-col items-center gap-3">
-						<img
-							src="/logo.png"
-							alt={t("loginBrandTitle")}
-							width={48}
-							height={48}
-							className="brand-logo-light h-12 w-12 rounded-xl"
-						/>
-						<img
-							src="/logo-dark.png"
-							alt=""
-							aria-hidden="true"
-							width={48}
-							height={48}
-							className="brand-logo-dark h-12 w-12 rounded-xl"
-						/>
-						<div className="text-center">
-							<h1 className="m-0 text-xl font-bold text-kumo-default">
-								{t("loginBrandTitle")}
-							</h1>
-							<p className="mt-1 text-sm text-kumo-subtle">
-								{t("loginSubtitle")}
-							</p>
-						</div>
-					</div>
-
-					{isDemo ? (
-						<div className="grid gap-4">
-							<p className="text-center text-sm text-kumo-subtle">
-								{t("demoSubtitle")}
-							</p>
-
-							{error && (
-								<Text variant="error" size="sm">
-									{error}
-								</Text>
-							)}
-
-							<Button
-								type="button"
-								variant="primary"
-								className="mt-1 w-full"
-								disabled={isSubmitting}
-								onClick={handleDemoEnter}
-							>
-								{isSubmitting ? (
-									<span className="inline-flex items-center gap-2">
-										<Loader size="sm" /> {t("demoEntering")}
-									</span>
-								) : (
-									t("demoEnter")
-								)}
-							</Button>
-
-							<p className="text-center text-xs text-kumo-subtle">{t("demoHint")}</p>
-						</div>
-					) : (
-					<form onSubmit={handleSubmit} className="grid gap-4">
-						<Input
-							label={t("username")}
-							autoComplete="username"
-							value={username}
-							onChange={(e) => setUsername(e.target.value)}
-							required
-							autoFocus
-						/>
-						<Input
-							label={t("password")}
-							type="password"
-							placeholder={t("passwordPlaceholder")}
-							autoComplete="current-password"
-							value={password}
-							onChange={(e) => setPassword(e.target.value)}
-							required
-						/>
-
-						{error && (
-							<Text variant="error" size="sm">
-								{error}
-							</Text>
-						)}
-
-						<Button
-							type="submit"
-							variant="primary"
-							className="mt-1 w-full"
-							disabled={isSubmitting}
-						>
-							{isSubmitting ? (
-								<span className="inline-flex items-center gap-2">
-									<Loader size="sm" /> {t("signingIn")}
-								</span>
-							) : (
-								t("common:signIn")
-							)}
-						</Button>
-					</form>
+		<EntryPage
+			title={t("loginBrandTitle")}
+			description={isDemo ? t("demoSubtitle") : t("loginSubtitle")}
+			footer={t("footer")}
+		>
+			{isDemo ? (
+				<div className="grid gap-4">
+					{error && (
+						<Text variant="error" size="sm">
+							{error}
+						</Text>
 					)}
-				</div>
 
-				<p className="mt-4 text-center text-xs text-kumo-subtle">
-					{t("footer")}
-				</p>
-			</div>
-		</div>
+					<Button
+						type="button"
+						variant="ghost"
+						className="ui-primary"
+						disabled={isSubmitting}
+						onClick={handleDemoEnter}
+					>
+						{isSubmitting ? (
+							<span className="inline-flex items-center gap-2">
+								<Loader size="sm" /> {t("demoEntering")}
+							</span>
+						) : (
+							t("demoEnter")
+						)}
+					</Button>
+
+					<p className="text-center text-xs text-kumo-subtle">{t("demoHint")}</p>
+				</div>
+			) : (
+				<form onSubmit={handleSubmit} className="grid gap-4">
+					<Input
+						label={t("username")}
+						autoComplete="username"
+						value={username}
+						onChange={(e) => setUsername(e.target.value)}
+						required
+						autoFocus
+					/>
+					<Input
+						label={t("password")}
+						type="password"
+						placeholder={t("passwordPlaceholder")}
+						autoComplete="current-password"
+						value={password}
+						onChange={(e) => setPassword(e.target.value)}
+						required
+					/>
+
+					{error && (
+						<Text variant="error" size="sm">
+							{error}
+						</Text>
+					)}
+
+					<Button
+						type="submit"
+						variant="ghost"
+						className="ui-primary"
+						disabled={isSubmitting}
+					>
+						{isSubmitting ? (
+							<span className="inline-flex items-center gap-2">
+								<Loader size="sm" /> {t("signingIn")}
+							</span>
+						) : (
+							t("common:signIn")
+						)}
+					</Button>
+				</form>
+			)}
+		</EntryPage>
 	);
 }

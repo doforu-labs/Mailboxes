@@ -27,7 +27,7 @@
 	"createKeyScopeRead": "只读",
 	"createKeyScopeReadDescription": "列邮箱、读信、搜索、看会话。",
 	"createKeyMailboxes": "限制邮箱（可选）",
-	"createKeyMailboxesPlaceholder": "support@example.com, legal@example.com",
+	"createKeyMailboxesPlaceholder": "hi@example.com, qa@example.com",
 	"createKeyMailboxesHint": "逗号分隔。留空表示这把密钥可以访问所有邮箱。",
 	"createKeySubmit": "创建",
 	"createKeyCreating": "创建中…",
@@ -36,6 +36,7 @@
 	"createdSaveNow": "这是完整密钥唯一一次显示。请立即复制到你的客户端配置中。",
 	"createdWarning": "此后将无法再次查看该密钥。如果丢失，请吊销此密钥并重新创建。",
 	"createdDismiss": "我已保存",
+	"copyKey": "复制密钥",
 	"copied": "已复制到剪贴板",
 
 	"briefTitle": "把这段说明粘给你的 Agent",

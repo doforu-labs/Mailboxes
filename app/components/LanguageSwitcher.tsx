@@ -55,7 +55,7 @@ export default function LanguageSwitcher({ full = false }: { full?: boolean }) {
 			aria-label={t("languageAria")}
 			className={full
 				? "inline-flex shrink-0 gap-1 rounded-full bg-kumo-fill p-1"
-				: "flex items-center rounded-md border border-kumo-line overflow-hidden shrink-0"
+				: "inline-flex items-center gap-1 rounded-full bg-kumo-base p-1 shadow-sm"
 			}
 		>
 			{SUPPORTED_LOCALES.map((locale) => {
@@ -72,9 +72,9 @@ export default function LanguageSwitcher({ full = false }: { full?: boolean }) {
 						className={full ? `rounded-full px-4 py-2 text-sm font-medium transition-colors ${active
 							? "bg-[#ffdb60] text-[#26242b]"
 							: "text-kumo-subtle hover:text-kumo-default"
-						}` : `px-2 py-1 text-xs transition-colors ${
+						}` : `rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
 							active
-								? "bg-kumo-tint text-kumo-default"
+								? "bg-[#ffdb60] text-[#26242b]"
 								: "text-kumo-subtle hover:text-kumo-default hover:bg-kumo-tint"
 						}`}
 					>

@@ -4,11 +4,11 @@
 //     https://opensource.org/licenses/Apache-2.0
 // Modifications Copyright (c) 2026 Doforu, distributed under the AGPL-3.0-only (see LICENSE).
 
+import { ConfirmAction } from "~/components/AppDialog";
 import { SettingsShell } from "~/components/SettingsShell";
 import {
 	Badge,
 	Button,
-	Dialog,
 	Input,
 	Loader,
 	useKumoToastManager,
@@ -154,45 +154,18 @@ function DeleteDomainDialog({
 }) {
 	const { t } = useTranslation("domainDetails");
 	return (
-		<Dialog.Root
+		<ConfirmAction
 			open={open}
-			onOpenChange={(isOpen) => {
-				if (!isOpen) onClose();
-			}}
+			kind="domain"
+			subject={domainName}
+			title={t("deleteDomainQuestion")}
+			action={t("deleteDomain")}
+			onClose={onClose}
+			onConfirm={onDelete}
+			busy={isDeleting}
 		>
-			<Dialog size="sm" className="p-6">
-				<div className="flex items-center gap-3 mb-4">
-					<div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-600">
-						<TriangleAlert size={20} />
-					</div>
-					<Dialog.Title className="text-base font-semibold text-kumo-default">
-						{t("deleteDomain")}
-					</Dialog.Title>
-				</div>
-				<p className="text-sm text-kumo-subtle mb-5">
-					{t("deleteDomainConfirmPrefix")}
-					<strong className="text-kumo-default">{domainName}</strong>
-					{t("deleteDomainConfirmSuffix")}
-				</p>
-				<div className="flex justify-end gap-2">
-					<Dialog.Close
-						render={(props) => (
-							<Button {...props} variant="secondary" size="sm" disabled={isDeleting}>
-								{t("common:cancel")}
-							</Button>
-						)}
-					/>
-					<Button
-						variant="destructive"
-						size="sm"
-						loading={isDeleting}
-						onClick={onDelete}
-					>
-						{t("common:delete")}
-					</Button>
-				</div>
-			</Dialog>
-		</Dialog.Root>
+			{t("deleteDomainHelp")}
+		</ConfirmAction>
 	);
 }
 
@@ -480,7 +453,7 @@ export default function DomainDetailsRoute() {
 								<Copy size={16} />
 							</button>
 							<Button
-								variant="secondary"
+								variant="ghost" className="ui-secondary"
 								size="sm"
 								onClick={() => {
 									setApiKeyInput(domain.resend_api_key ?? "");
@@ -566,7 +539,7 @@ export default function DomainDetailsRoute() {
 
 							<div className="flex flex-wrap items-center gap-2 justify-end">
 								<Button
-									variant="secondary"
+									variant="ghost" className="ui-secondary"
 									size="sm"
 									loading={isVerifyingApiKey}
 									onClick={handleVerifyApiKey}
@@ -579,7 +552,7 @@ export default function DomainDetailsRoute() {
 									)}
 								</Button>
 								<Button
-									variant="primary"
+									variant="ghost" className="ui-primary"
 									size="sm"
 									loading={updateApiKey.isPending}
 									disabled={updateApiKey.isPending || apiKeyVerifyStatus !== "valid"}
@@ -589,7 +562,7 @@ export default function DomainDetailsRoute() {
 								</Button>
 								{domain.resend_api_key && (
 									<Button
-										variant="secondary"
+										variant="ghost" className="ui-secondary"
 										size="sm"
 										onClick={() => {
 											setIsEditingApiKey(false);
@@ -652,7 +625,7 @@ export default function DomainDetailsRoute() {
 							</p>
 						</div>
 						<Button
-							variant="secondary"
+							variant="ghost" className="ui-secondary"
 							size="sm"
 							onClick={() => setIsCatchAllOpen(true)}
 						>
@@ -670,7 +643,7 @@ export default function DomainDetailsRoute() {
 						{t("dangerZoneDescription")}
 					</p>
 					<Button
-						variant="destructive"
+						variant="ghost" className="ui-danger"
 						size="sm"
 						icon={<Trash2 size={14} />}
 						onClick={() => setIsDeleteOpen(true)}

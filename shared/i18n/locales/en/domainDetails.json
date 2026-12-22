@@ -75,8 +75,8 @@
 	"catchAllConfigure": "Configure",
 
 	"dangerZoneTitle": "Danger Zone",
-	"dangerZoneDescription": "Permanently delete this domain and all associated configuration. This action cannot be undone.",
+	"dangerZoneDescription": "Removing this domain permanently deletes all of its mailboxes and messages.",
 	"deleteDomain": "Delete Domain",
-	"deleteDomainConfirmPrefix": "Are you sure you want to delete ",
-	"deleteDomainConfirmSuffix": "? This will remove all DNS records and cannot be undone."
+	"deleteDomainQuestion": "Delete this domain?",
+	"deleteDomainHelp": "All mailboxes, messages, attachments and AI chats on this domain will be permanently deleted. This cannot be undone."
 }

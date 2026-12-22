@@ -1,10 +1,11 @@
 /* Copyright (c) 2026 Doforu. AGPL-3.0-only. */
-:where(.mailbox-desk, .desk-delete, .mailroom, .settings-shell) {
+:where(.mailbox-desk, .desk-actions, .mailroom, .settings-shell, .ui-dialog, .ui-page) {
 	--desk-soft: light-dark(#706e76, #bab7bf);
 	--desk-line: light-dark(#efedf0, #363438);
 	--desk-surface: light-dark(#f7f6f4, #232126);
 	--desk-highlight: light-dark(#f0eee9, #313036);
 	--desk-accent: #ffdb60;
+	--desk-coral: #ff846e;
 	--desk-ink: #26242b;
 	--desk-alert: light-dark(#dc314c, #ff7988);
 	.desk-plane {
@@ -56,5 +57,90 @@
 	.desk-count b[data-overflow] {
 		width: 30px;
 		font-size: 11px;
+	}
+}
+
+/* Menus render outside the page in a portal. */
+.desk-actions {
+	min-width: min(214px, 100vw - 20px);
+	max-width: min(100vw - 20px, var(--available-width));
+	max-height: var(--available-height);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: 7px;
+	border-radius: 20px;
+	background: var(--color-kumo-base);
+	color: light-dark(#26242b, #faf8fa);
+	box-shadow: 0 0 0 1px var(--desk-line), 0 12px 36px #261b361a, 0 2px 6px #261b360a;
+	transform-origin: var(--transform-origin);
+
+	& [role="menuitem"] {
+		min-height: 46px;
+		padding: 7px 12px 7px 9px;
+		border-radius: 13px;
+		gap: 11px;
+		font-size: 14px;
+		font-weight: 550;
+		line-height: 1.4;
+		cursor: pointer;
+	}
+	& svg {
+		flex: none;
+		width: 31px;
+		height: 31px;
+		padding: 7px;
+		border-radius: 50%;
+		color: var(--desk-ink);
+	}
+	.desk-action-read svg {
+		background: #fff1c6;
+	}
+	.desk-action-move svg {
+		background: #ffe5cf;
+	}
+	.desk-action-copy svg, .desk-action-reply svg {
+		background: #d6f7e9;
+	}
+	.desk-action-settings svg, .desk-action-source svg {
+		background: #eee5ff;
+	}
+	& [role="separator"] {
+		height: 1px;
+		margin: 5px 10px;
+		background: var(--desk-line);
+	}
+	.desk-action-delete {
+		color: light-dark(#b93d29, #ffa38d);
+	}
+	.desk-action-delete svg {
+		color: var(--desk-ink);
+		background: #ffded2;
+	}
+	& [data-highlighted] {
+		background: var(--desk-surface);
+	}
+	& [role="menuitem"]:focus-visible {
+		outline: 2px solid var(--desk-soft);
+		outline-offset: -2px;
+	}
+	.desk-action-delete[data-highlighted] {
+		background: light-dark(#fff2eb, #452921);
+	}
+	& [data-disabled] {
+		cursor: default;
+		opacity: 1;
+		color: var(--desk-soft);
+		font-weight: 400;
+	}
+	& [data-disabled] svg {
+		color: inherit;
+		background: var(--desk-surface);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		transition: opacity 130ms ease-out, scale 130ms ease-out;
+		&[data-starting-style] {
+			opacity: 0;
+			scale: 0.96;
+		}
 	}
 }

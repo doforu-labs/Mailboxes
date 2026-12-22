@@ -4,9 +4,9 @@
 //     https://opensource.org/licenses/Apache-2.0
 // Modifications Copyright (c) 2026 Doforu, distributed under the AGPL-3.0-only (see LICENSE).
 
+import { Dialog } from "~/components/AppDialog";
 import {
 	Button,
-	Dialog,
 	Input,
 	Badge,
 	Loader,
@@ -99,19 +99,19 @@ function StepIndicator({ currentStep }: { currentStep: WizardStep }) {
 	const currentIdx = STEP_POSITIONS.indexOf(current);
 
 	return (
-		<div className="flex items-center justify-center gap-2 mb-6">
+		<div className="flex items-center justify-center gap-1 mb-6">
 			{STEP_POSITIONS.map((pos, i) => {
 				const isCompleted = i < currentIdx;
 				const isActive = i === currentIdx;
 				return (
-					<div key={pos} className="flex items-center gap-2">
+					<div key={pos} aria-current={isActive ? "step" : undefined} className="flex items-center gap-1">
 						<div className="flex flex-col items-center gap-1">
 							<div
 								className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold transition-colors ${
 									isCompleted
 										? "bg-green-500 text-white"
 										: isActive
-											? "bg-blue-600 text-white"
+											? "bg-[#ffdb60] text-[#26242b]"
 											: "bg-kumo-fill text-kumo-muted border border-kumo-line"
 								}`}
 							>
@@ -122,9 +122,9 @@ function StepIndicator({ currentStep }: { currentStep: WizardStep }) {
 								)}
 							</div>
 							<span
-								className={`text-[10px] font-medium ${
+								className={`text-xs font-medium ${
 									isActive
-										? "text-blue-600"
+										? "text-kumo-default"
 										: isCompleted
 											? "text-green-600"
 											: "text-kumo-muted"
@@ -135,7 +135,7 @@ function StepIndicator({ currentStep }: { currentStep: WizardStep }) {
 						</div>
 						{i < STEP_POSITIONS.length - 1 && (
 							<div
-								className={`h-px w-8 mb-4 ${
+								className={`h-px w-4 sm:w-8 mb-4 ${
 									i < currentIdx ? "bg-green-400" : "bg-kumo-line"
 								}`}
 							/>
@@ -472,7 +472,7 @@ export function AddDomainWizard({
 
 	return (
 		<Dialog.Root open onOpenChange={handleClose}>
-			<Dialog size="sm" className="p-6">
+			<Dialog className="ui-wizard">
 				<StepIndicator currentStep={step} />
 
 				{/* ── Step 1: Domain Name ──────────────────── */}
@@ -493,24 +493,24 @@ export function AddDomainWizard({
 								<input
 									type="text"
 									placeholder={t("domainNamePlaceholder")}
-									className="w-full rounded-md border border-kumo-line bg-kumo-fill px-3 py-2 text-sm text-kumo-default placeholder:text-kumo-muted focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+									className="w-full rounded-md border border-kumo-line bg-kumo-fill px-3 py-2 text-sm text-kumo-default placeholder:text-kumo-muted"
 									value={domainName}
 									onChange={(e) => setDomainName(e.target.value)}
 									autoFocus
 									required
 								/>
 							</div>
-							<div className="flex justify-end gap-2 pt-2">
+							<div className="ui-actions pt-2">
 								<Dialog.Close
 									render={(props) => (
-										<Button {...props} variant="secondary" size="sm">
+										<Button {...props} variant="ghost" className="ui-secondary" size="sm">
 											{t("common:cancel")}
 										</Button>
 									)}
 								/>
 								<Button
 									type="submit"
-									variant="primary"
+									variant="ghost" className="ui-primary"
 									size="sm"
 									loading={detecting}
 									disabled={detecting}
@@ -530,14 +530,14 @@ export function AddDomainWizard({
 							<div
 								className={`flex h-12 w-12 items-center justify-center rounded-full ${
 									isCfManaged
-										? "bg-blue-500/10"
+										? "bg-amber-400/15"
 										: "bg-amber-500/10"
 								}`}
 							>
 								{isCfManaged ? (
 									<Cloud
 										size={24}
-										className="text-blue-500"
+										className="text-amber-600"
 									/>
 								) : (
 									<Globe
@@ -576,9 +576,9 @@ export function AddDomainWizard({
 								</p>
 							)}
 						</div>
-						<div className="flex justify-end gap-2">
+						<div className="ui-actions">
 							<Button
-								variant="secondary"
+								variant="ghost" className="ui-secondary"
 								size="sm"
 								onClick={() => setStep("domain")}
 							>
@@ -586,7 +586,7 @@ export function AddDomainWizard({
 								{t("common:back")}
 							</Button>
 							<Button
-								variant="primary"
+								variant="ghost" className="ui-primary"
 								size="sm"
 								onClick={handleDomainTypeContinue}
 							>
@@ -601,10 +601,10 @@ export function AddDomainWizard({
 				{step === "receive-cf" && (
 					<>
 						<div className="flex justify-center mb-4">
-							<div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-500/10">
+							<div className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-400/15">
 								<Mail
 									size={24}
-									className="text-blue-500"
+									className="text-amber-600"
 								/>
 							</div>
 						</div>
@@ -657,10 +657,10 @@ export function AddDomainWizard({
 							)}
 						</div>
 
-						<div className="flex justify-end gap-2">
+						<div className="ui-actions">
 							{receiveStatus === "loading" ? (
 								<Button
-									variant="secondary"
+									variant="ghost" className="ui-secondary"
 									size="sm"
 									onClick={() => {
 										setReceiveStatus("idle");
@@ -673,7 +673,7 @@ export function AddDomainWizard({
 							) : (
 								<>
 									<Button
-										variant="secondary"
+										variant="ghost" className="ui-secondary"
 										size="sm"
 										onClick={() => setStep("domain-type")}
 									>
@@ -682,7 +682,7 @@ export function AddDomainWizard({
 									</Button>
 									{receiveStatus === "success" ? (
 										<Button
-											variant="primary"
+											variant="ghost" className="ui-primary"
 											size="sm"
 											onClick={() => setStep("sending")}
 										>
@@ -692,7 +692,7 @@ export function AddDomainWizard({
 									) : receiveStatus === "failed" ? (
 										<>
 											<Button
-												variant="secondary"
+												variant="ghost" className="ui-secondary"
 												size="sm"
 												onClick={() => {
 													setReceiveStatus("idle");
@@ -703,7 +703,7 @@ export function AddDomainWizard({
 												{t("skipReceiving")}
 											</Button>
 											<Button
-												variant="primary"
+												variant="ghost" className="ui-primary"
 												size="sm"
 												onClick={() => {
 													setReceiveStatus("idle");
@@ -715,7 +715,7 @@ export function AddDomainWizard({
 										</>
 									) : (
 										<Button
-											variant="primary"
+											variant="ghost" className="ui-primary"
 											size="sm"
 											onClick={() => setStep("sending")}
 										>
@@ -756,7 +756,7 @@ export function AddDomainWizard({
 
 						<div className="space-y-3 mb-4">
 							{detectedDnsProvider?.provider && detectedDnsProvider.provider !== "Other" && (
-								<div className="rounded-lg bg-blue-50 border border-blue-200 px-3 py-2.5">
+								<div className="rounded-lg bg-kumo-recessed border border-kumo-line px-3 py-2.5">
 									<p className="text-xs text-kumo-subtle">
 										{t("dnsManagedByPrefix")} <strong className="text-kumo-default">{detectedDnsProvider.provider}</strong>.{' '}
 										{(() => {
@@ -767,7 +767,7 @@ export function AddDomainWizard({
 													href={guideUrl}
 													target="_blank"
 													rel="noopener noreferrer"
-													className="text-blue-600 underline"
+													className="text-kumo-default underline"
 												>
 													{t("viewDnsSetupGuide", { provider: detectedDnsProvider.provider })}
 													</a>
@@ -780,7 +780,7 @@ export function AddDomainWizard({
 							)}
 							<div className="rounded-lg border border-kumo-line bg-kumo-fill p-3">
 								<div className="flex items-center gap-2 mb-2">
-									<span className="inline-flex items-center rounded bg-blue-100 px-2 py-0.5 text-xs font-bold text-blue-800">
+									<span className="inline-flex items-center rounded bg-kumo-fill px-2 py-0.5 text-xs font-bold text-kumo-default">
 										MX
 									</span>
 									<span className="text-xs text-kumo-subtle">
@@ -803,7 +803,7 @@ export function AddDomainWizard({
 									</code>
 								</p>
 							</div>
-							<div className="rounded-lg bg-blue-50 border border-blue-200 px-3 py-2.5">
+							<div className="rounded-lg bg-kumo-recessed border border-kumo-line px-3 py-2.5">
 								<p className="text-xs text-kumo-subtle">
 									{t("mxForwardingHint")}
 								</p>
@@ -823,9 +823,9 @@ export function AddDomainWizard({
 								</p>
 							</div>
 						)}
-						<div className="flex justify-end gap-2">
+						<div className="ui-actions">
 							<Button
-								variant="secondary"
+								variant="ghost" className="ui-secondary"
 								size="sm"
 								onClick={() => setStep("domain-type")}
 							>
@@ -833,7 +833,7 @@ export function AddDomainWizard({
 								{t("common:back")}
 							</Button>
 							<Button
-								variant="primary"
+								variant="ghost" className="ui-primary"
 								size="sm"
 								onClick={handleVerifyMx}
 								disabled={mxVerifying || mxVerified}
@@ -851,7 +851,7 @@ export function AddDomainWizard({
 							</Button>
 							{mxVerified && (
 								<Button
-									variant="primary"
+									variant="ghost" className="ui-primary"
 									size="sm"
 									onClick={() => setStep("sending")}
 								>
@@ -901,16 +901,16 @@ export function AddDomainWizard({
 										href="https://resend.com/api-keys"
 										target="_blank"
 										rel="noopener noreferrer"
-										className="text-blue-600 underline"
+										className="text-kumo-default underline"
 									>
 										resend.com/api-keys
 									</a>
 									{t("resendApiKeyHintSuffix")}
 								</p>
 							</div>
-							<div className="flex justify-end gap-2 pt-2">
+							<div className="ui-actions pt-2">
 								<Button
-									variant="secondary"
+									variant="ghost" className="ui-secondary"
 									size="sm"
 									type="button"
 									onClick={() => {
@@ -926,7 +926,7 @@ export function AddDomainWizard({
 									{t("common:back")}
 								</Button>
 								<Button
-									variant="secondary"
+									variant="ghost" className="ui-secondary"
 									size="sm"
 									type="button"
 									onClick={handleSkipSending}
@@ -935,7 +935,7 @@ export function AddDomainWizard({
 								</Button>
 								<Button
 									type="submit"
-									variant="primary"
+									variant="ghost" className="ui-primary"
 									size="sm"
 									loading={isProcessing}
 									disabled={isProcessing}
@@ -969,7 +969,7 @@ export function AddDomainWizard({
 									className="rounded-lg border border-kumo-line bg-kumo-fill p-3"
 								>
 									<div className="flex items-center gap-2 mb-2">
-										<span className="inline-flex items-center rounded bg-blue-100 px-2 py-0.5 text-xs font-bold text-blue-800">
+										<span className="inline-flex items-center rounded bg-kumo-fill px-2 py-0.5 text-xs font-bold text-kumo-default">
 											{record.type}
 										</span>
 										{record.name && (
@@ -1001,7 +1001,7 @@ export function AddDomainWizard({
 											</code>
 											<button
 												type="button"
-												className="ml-1.5 text-blue-600 hover:text-blue-800 underline text-xs"
+												className="ml-1.5 text-kumo-default hover:text-kumo-subtle underline text-xs"
 												onClick={() => {
 													navigator.clipboard.writeText(record.value!);
 													toastManager.add({ title: t("copiedToClipboard") });
@@ -1026,7 +1026,7 @@ export function AddDomainWizard({
 							)}
 						</div>
 
-						<div className="rounded-lg bg-blue-50 border border-blue-200 px-3 py-2.5 mb-5">
+						<div className="rounded-lg bg-kumo-recessed border border-kumo-line px-3 py-2.5 mb-5">
 							<p className="text-xs text-kumo-subtle">
 								{t("dnsPropagationHintPrefix")}{" "}
 								<strong>{`"${t("verifyDns")}"`}</strong>{" "}
@@ -1034,9 +1034,9 @@ export function AddDomainWizard({
 							</p>
 						</div>
 
-						<div className="flex justify-end gap-2">
+						<div className="ui-actions">
 							<Button
-								variant="secondary"
+								variant="ghost" className="ui-secondary"
 								size="sm"
 								disabled
 								title={t("dnsRecordsBackTooltip")}
@@ -1044,14 +1044,14 @@ export function AddDomainWizard({
 								{t("common:back")}
 							</Button>
 							<Button
-								variant="secondary"
+								variant="ghost" className="ui-secondary"
 								size="sm"
 								onClick={handleSkipVerify}
 							>
 								{t("skipForNow")}
 							</Button>
 							<Button
-								variant="primary"
+								variant="ghost" className="ui-primary"
 								size="sm"
 								loading={verifyStatus === "verifying"}
 								onClick={handleVerify}
@@ -1161,7 +1161,7 @@ export function AddDomainWizard({
 						<div className="flex justify-center">
 							<Dialog.Close
 								render={(props) => (
-									<Button {...props} variant="primary" size="sm">
+									<Button {...props} variant="ghost" className="ui-primary" size="sm">
 										{t("stepDone")}
 										<ArrowRight size={14} />
 									</Button>

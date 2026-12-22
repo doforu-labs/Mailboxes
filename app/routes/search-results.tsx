@@ -4,7 +4,7 @@
 //     https://opensource.org/licenses/Apache-2.0
 // Modifications Copyright (c) 2026 Doforu, distributed under the AGPL-3.0-only (see LICENSE).
 
-import { Badge, Button, Loader, Tooltip } from "@cloudflare/kumo";
+import { Button, Loader, Tooltip } from "@cloudflare/kumo";
 import { ArrowLeft, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -107,10 +107,20 @@ export default function SearchResultsRoute() {
 							const folderName = (email as Email & { folder_name?: string }).folder_name;
 							return (
 								<div key={email.id} role="button" tabIndex={0} onClick={() => openEmail(email)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openEmail(email); } }} className="mail-row" data-email-id={email.id} data-selected={isSelected||undefined} data-unread={!email.read||undefined}>
-                                    <SenderAvatar label={formatSenderLabel(email.sender_name,email.sender)} unread={!email.read} />
-                                    <div className="min-w-0 flex-1">
-										<div className="flex items-center gap-2"><span className="mail-sender truncate">{highlightTerms(formatSenderLabel(email.sender_name, email.sender), urlQuery)}</span>{folderName && <Badge variant="outline">{folderDisplayName(folderName)}</Badge>}<span className="text-sm text-kumo-subtle shrink-0 ml-auto">{formatListDate(email.date, locale)}</span></div>
-										<div className="mail-preview truncate">{highlightTerms(email.subject, urlQuery)}</div>
+									<SenderAvatar label={formatSenderLabel(email.sender_name, email.sender)} unread={!email.read} />
+									<div className="min-w-0 flex-1">
+										<div className="flex items-center gap-2">
+											<span className="mail-sender truncate">
+												{highlightTerms(formatSenderLabel(email.sender_name, email.sender), urlQuery)}
+											</span>
+											<span className="text-sm text-kumo-subtle shrink-0 ml-auto">
+												{formatListDate(email.date, locale)}
+											</span>
+										</div>
+										<div className="mail-preview flex items-center gap-2">
+											{folderName && <span className="search-folder truncate">{folderDisplayName(folderName)}</span>}
+											<span className="truncate">{highlightTerms(email.subject, urlQuery)}</span>
+										</div>
 										{snippet && <div className="truncate text-xs text-kumo-subtle mt-0.5">{highlightTerms(snippet, urlQuery)}</div>}
 									</div>
 								</div>

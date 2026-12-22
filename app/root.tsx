@@ -5,14 +5,12 @@
 // Modifications Copyright (c) 2026 Doforu, distributed under the AGPL-3.0-only (see LICENSE).
 
 import {
-	Button,
-	Empty,
 	LinkProvider,
 	Loader,
 	Toasty,
 	TooltipProvider,
 } from "@cloudflare/kumo";
-import { TriangleAlert } from "lucide-react";
+import { ErrorPage } from "~/components/EntryPage";
 import { MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { forwardRef, useEffect, useState } from "react";
 import {
@@ -33,6 +31,7 @@ import { cloudflareContext } from "shared/cloudflare-context";
 import { i18nextMiddleware, getLocale } from "~/middleware/i18next";
 import type { Route } from "./+types/root";
 import "./index.css";
+import "./components/dialogs.css";
 
 function makeQueryClient() {
 	return new QueryClient({
@@ -239,15 +238,20 @@ function AuthGate({ children }: { children: React.ReactNode }) {
  */
 function DemoShell({ children }: { children: React.ReactNode }) {
 	const { t } = useTranslation("layout");
+	const { pathname } = useLocation();
+	const showLanguage = pathname === "/login" || pathname === "/setup";
 	return (
-		<div className="flex h-screen flex-col">
-			<div className="flex shrink-0 items-center gap-2 border-b border-kumo-line bg-kumo-recessed px-4 py-2 text-xs text-kumo-subtle">
+		<div className="flex h-dvh flex-col">
+			<div className={`flex shrink-0 items-center gap-2 border-b border-kumo-line bg-kumo-recessed px-4 py-2 text-xs text-kumo-subtle ${showLanguage ? "pr-32" : ""}`}>
 				<span className="rounded bg-kumo-control px-1.5 py-0.5 font-semibold text-kumo-default">
 					{t("demo.bannerTitle")}
 				</span>
 				<span>{t("demo.bannerBody")}</span>
 			</div>
-			<div className="min-h-0 flex-1">{children}</div>
+			{/* Viewport-sized routes fill only the space below the demo banner. */}
+			<div className="min-h-0 flex-1 overflow-auto [&>.mailroom]:h-full [&>.h-screen]:h-full demo-content">
+				{children}
+			</div>
 		</div>
 	);
 }
@@ -303,22 +307,6 @@ export function ErrorBoundary({ error }: { error: unknown }) {
 	}
 
 	return (
-		<div className="flex items-center justify-center min-h-screen p-8">
-			<Empty
-				icon={<TriangleAlert size={48} className="text-kumo-inactive" />}
-				title={status === 404 ? t("error404Title") : title}
-				description={description}
-				contents={
-					<Button
-						variant="primary"
-						onClick={() => {
-							window.location.href = "/";
-						}}
-					>
-						{t("common:goHome")}
-					</Button>
-				}
-			/>
-		</div>
+		<ErrorPage title={status === 404 ? t("error404Title") : title} description={description} />
 	);
 }
