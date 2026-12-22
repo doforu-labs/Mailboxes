@@ -185,11 +185,11 @@ export async function handleReplyEmail(c: AppContext) {
 			return c.json({ id: messageId, status: "failed", error: t("failedToSendReply") }, 500);
 		}
 	} catch (error: any) {
-		console.error("Reply email error:", error);
 		if (error instanceof z.ZodError) {
-			return c.json({ error: t("validationFailed"), details: error.errors }, 400);
+			return c.json({ error: t("validationFailed"), details: error.issues }, 400);
 		}
-		// [error-redaction] Fixed i18n copy; the exception itself is logged above.
+		// Log unexpected failures only. Validation issues are returned to the caller.
+		console.error("Reply email error:", error);
 		return c.json({ error: t("failedToReply") }, 500);
 	}
 }
@@ -313,11 +313,11 @@ export async function handleForwardEmail(c: AppContext) {
 			return c.json({ id: messageId, status: "failed", error: t("failedToForwardEmail") }, 500);
 		}
 	} catch (error: any) {
-		console.error("Forward email error:", error);
 		if (error instanceof z.ZodError) {
-			return c.json({ error: t("validationFailed"), details: error.errors }, 400);
+			return c.json({ error: t("validationFailed"), details: error.issues }, 400);
 		}
-		// [error-redaction] Fixed i18n copy; the exception itself is logged above.
+		// Log unexpected failures only. Validation issues are returned to the caller.
+		console.error("Forward email error:", error);
 		return c.json({ error: t("failedToForward") }, 500);
 	}
 }

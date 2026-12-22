@@ -67,10 +67,27 @@ export interface AttachmentInfo {
 
 // ── Zod Schemas ────────────────────────────────────────────────────
 
-const RecipientFieldSchema = z.union([
-	z.string().email(),
-	z.array(z.string().email()).min(1),
-]);
+// Reject over-limit arrays before parsing their elements or collecting issues.
+// Resend accepts up to 50 addresses per recipient field. The other two caps
+// bound the number of storage writes and the size of the reference list.
+function boundedArray<T extends z.ZodType>(item: T, max: number, min = 0) {
+	return z.custom<unknown[]>(
+		(value) => Array.isArray(value) && value.length <= max,
+		{ error: `Expected an array with at most ${max} items` },
+	).pipe(z.array(item).min(min));
+}
+
+const RecipientFieldSchema = z.union([z.email(), boundedArray(z.email(), 50, 1)]);
+
+const attachmentFields = {
+	content: z.string(), // base64 encoded
+	filename: z.string(),
+	type: z.string(),
+	disposition: z.enum(["attachment", "inline"]),
+};
+const sendAttachment = z.object({ ...attachmentFields, contentId: z.string().optional() });
+const replyAttachment = z.object(attachmentFields).partial({ type: true, disposition: true });
+const MAX_ATTACHMENTS = 100;
 
 export const ErrorResponseSchema = z.object({
 	error: z.string(),
@@ -82,25 +99,15 @@ export const SendEmailRequestSchema = z
 		cc: RecipientFieldSchema.optional(),
 		bcc: RecipientFieldSchema.optional(),
 		from: z.union([
-			z.string().email(),
-			z.object({ email: z.string().email(), name: z.string() }),
+			z.email(),
+			z.object({ email: z.email(), name: z.string() }),
 		]),
 		subject: z.string(),
 		html: z.string().optional(),
 		text: z.string().optional(),
-		attachments: z
-			.array(
-				z.object({
-					content: z.string(), // base64 encoded
-					filename: z.string(),
-					type: z.string(),
-					disposition: z.enum(["attachment", "inline"]),
-					contentId: z.string().optional(),
-				}),
-			)
-			.optional(),
+		attachments: boundedArray(sendAttachment, MAX_ATTACHMENTS).optional(),
 		in_reply_to: z.string().optional(),
-		references: z.array(z.string()).optional(),
+		references: boundedArray(z.string(), 1_000).optional(),
 		thread_id: z.string().optional(),
 	})
 	.refine((data) => data.html || data.text, {
@@ -121,16 +128,7 @@ export const ReplyBodySchema = z
 		body: z.string().optional(),
 		html: z.string().optional(),
 		text: z.string().optional(),
-		attachments: z
-			.array(
-				z.object({
-					content: z.string(),
-					filename: z.string(),
-					type: z.string().optional(),
-					disposition: z.enum(["attachment", "inline"]).optional(),
-				}),
-			)
-			.optional(),
+		attachments: boundedArray(replyAttachment, MAX_ATTACHMENTS).optional(),
 	})
 	.refine((data) => data.body || data.html || data.text, {
 		message: schemaMessage(DEFAULT_LOCALE, "eitherBodyHtmlOrTextRequired"),

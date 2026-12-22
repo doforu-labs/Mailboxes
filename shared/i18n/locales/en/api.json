@@ -14,6 +14,7 @@
 	"dnsRecordUnknownError": "unknown",
 	"dnsRecordCreated": "created",
 	"dnsRecordError": "error: {{message}}",
+	"messageTooLarge": "The message and attachments exceed the 42 MiB request limit.",
 	"validationFailed": "Validation failed",
 	"hourlyRateLimitExceeded": "Hourly rate limit exceeded ({{count}}/{{limit}})",
 	"dailyRateLimitExceeded": "Daily rate limit exceeded ({{count}}/{{limit}})",

@@ -7,6 +7,7 @@
 import { type Context, Hono } from "hono";
 import setup from "./setup";
 import { cors } from "hono/cors";
+import { bodyLimit } from "hono/body-limit";
 import PostalMime from "postal-mime";
 import { z } from "zod";
 import { sendEmailFromMailbox } from "./email-sender";
@@ -95,7 +96,7 @@ const CreateMailboxBody = z.object({
 	// already lower-cased the value, so the stored id/key is unchanged.
 	email: z.string().trim().toLowerCase().regex(/^[a-z0-9*][a-z0-9.*_-]*@[a-z0-9][a-z0-9.-]*\.[a-z]{2,}$/i, "Invalid email address"),
 	name: z.string().min(1),
-	settings: z.record(z.any()).optional(), // unvalidated — agentSystemPrompt goes straight to AI
+	settings: z.record(z.string(), z.unknown()).optional(), // unvalidated — agentSystemPrompt goes straight to AI
 });
 
 const DraftBody = z.object({
@@ -337,7 +338,7 @@ app.post("/api/v1/mailboxes", async (c) => {
 		parsed = CreateMailboxBody.parse(await c.req.json());
 	} catch (error) {
 		if (error instanceof z.ZodError) {
-			return c.json({ error: t("api:validationFailed"), details: error.errors }, 400);
+			return c.json({ error: t("api:validationFailed"), details: error.issues }, 400);
 		}
 		throw error;
 	}
@@ -755,7 +756,14 @@ app.get("/api/v1/mailboxes/:mailboxId/emails", async (c: AppContext) => {
 	return c.json(emails);
 });
 
-app.post("/api/v1/mailboxes/:mailboxId/emails", async (c: AppContext) => {
+// Leave space for message text and JSON around Resend's 40 MB encoded
+// attachment allowance. Limit the request before parsing any JSON.
+const limitOutgoingMessage = bodyLimit({
+	maxSize: 42 * 1024 * 1024,
+	onError: (c) => c.json({ error: c.get("t")("api:messageTooLarge") }, 413),
+});
+
+app.post("/api/v1/mailboxes/:mailboxId/emails", limitOutgoingMessage, async (c: AppContext) => {
 	const mailboxId = c.req.param("mailboxId")!;
 	try {
 		const body = SendEmailRequestSchema.parse(await c.req.json());
@@ -817,7 +825,7 @@ app.post("/api/v1/mailboxes/:mailboxId/emails", async (c: AppContext) => {
 		}
 	} catch (error: any) {
 		if (error instanceof z.ZodError) {
-			return c.json({ error: c.get("t")("api:validationFailed"), details: error.errors }, 400);
+			return c.json({ error: c.get("t")("api:validationFailed"), details: error.issues }, 400);
 		}
 		// [error-redaction] Fixed i18n copy only — the raw exception stays in the
 		// server log (with its stack), never in the response body.
@@ -844,7 +852,7 @@ app.post("/api/v1/mailboxes/:mailboxId/drafts", async (c: AppContext) => {
 		return c.json({ id: messageId, status: "draft", subject: subject || "", recipient: to || "", date: now }, 201);
 	} catch (error: any) {
 		if (error instanceof z.ZodError) {
-			return c.json({ error: c.get("t")("api:validationFailed"), details: error.errors }, 400);
+			return c.json({ error: c.get("t")("api:validationFailed"), details: error.issues }, 400);
 		}
 		// [error-redaction] Fixed i18n copy only — see the note on the send route.
 		console.error("Failed to save draft:", error);
@@ -910,8 +918,8 @@ app.post("/api/v1/mailboxes/:mailboxId/threads/:threadId/read", async (c: AppCon
 
 // -- Reply / Forward ------------------------------------------------
 
-app.post("/api/v1/mailboxes/:mailboxId/emails/:id/reply", handleReplyEmail);
-app.post("/api/v1/mailboxes/:mailboxId/emails/:id/forward", handleForwardEmail);
+app.post("/api/v1/mailboxes/:mailboxId/emails/:id/reply", limitOutgoingMessage, handleReplyEmail);
+app.post("/api/v1/mailboxes/:mailboxId/emails/:id/forward", limitOutgoingMessage, handleForwardEmail);
 
 // -- Agent API (external gateway + key management) ------------------
 

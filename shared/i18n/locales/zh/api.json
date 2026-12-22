@@ -14,6 +14,7 @@
 	"dnsRecordUnknownError": "未知错误",
 	"dnsRecordCreated": "已创建",
 	"dnsRecordError": "错误：{{message}}",
+	"messageTooLarge": "邮件及附件的请求总大小不能超过 42 MiB。",
 	"validationFailed": "校验失败",
 	"hourlyRateLimitExceeded": "已超出每小时发送上限（{{count}}/{{limit}}）",
 	"dailyRateLimitExceeded": "已超出每日发送上限（{{count}}/{{limit}}）",

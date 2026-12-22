@@ -22,7 +22,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const MIN_NODE_MAJOR = 20;
+const MIN_NODE = "22.19.0"; // Wrangler 4.175+
 
 // ── CLI ────────────────────────────────────────────────────────────────────
 
@@ -48,7 +48,7 @@ pending migrations and, if any are found, stops and asks you to re-run with
 The one exception is a freshly created D1 database, which is migrated on the
 spot since an empty database has nothing to lose.
 
-Needs Node.js ${MIN_NODE_MAJOR}+. Cloudflare login is run on demand.`);
+Needs Node.js ${MIN_NODE}+. Cloudflare login is run on demand.`);
 	process.exit(0);
 }
 
@@ -148,9 +148,10 @@ function withDatabaseId(text, databaseId) {
 
 heading("环境检查");
 
-const nodeMajor = Number.parseInt(process.versions.node.split(".")[0], 10);
-if (!Number.isFinite(nodeMajor) || nodeMajor < MIN_NODE_MAJOR) {
-	abort(`需要 Node.js ${MIN_NODE_MAJOR} 或更高版本（当前 ${process.version}）`, "仓库里有 .nvmrc，执行 nvm use 即可");
+const [nodeMajor, nodeMinor] = process.versions.node.split(".").map(Number);
+const [minMajor, minMinor] = MIN_NODE.split(".").map(Number);
+if (nodeMajor < minMajor || (nodeMajor === minMajor && nodeMinor < minMinor)) {
+	abort(`需要 Node.js ${MIN_NODE} 或更高版本（当前 ${process.version}）`, "仓库里有 .nvmrc，执行 nvm use 即可");
 }
 done(`Node.js ${process.version}`);
 

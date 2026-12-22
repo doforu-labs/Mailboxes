@@ -144,8 +144,10 @@ function parseJson(raw, label) {
 // ── 1. preflight ───────────────────────────────────────────────────────────
 step(1, "Preflight — repo state, Node version, demo config");
 
-const nodeMajor = Number(process.versions.node.split(".")[0]);
-if (nodeMajor < 20) fail(`Node ${process.versions.node} is too old`, "This app needs Node 20+ (see .nvmrc).");
+const [nodeMajor, nodeMinor] = process.versions.node.split(".").map(Number);
+if (nodeMajor < 22 || (nodeMajor === 22 && nodeMinor < 19)) {
+	fail(`Node ${process.versions.node} is too old`, "Wrangler needs Node 22.19.0+ (see .nvmrc).");
+}
 
 const demoConfigPath = join(ROOT, DEMO_CONFIG_FILE);
 if (!existsSync(demoConfigPath)) fail(`${DEMO_CONFIG_FILE} not found`, "Expected it in the repo root (docs/demo-site-plan.md §1).");
