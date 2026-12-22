@@ -5,7 +5,8 @@
 // Modifications Copyright (c) 2026 Doforu, distributed under the AGPL-3.0-only (see LICENSE).
 
 import { Button, Dialog, Input, Loader, Text, useKumoToastManager } from "@cloudflare/kumo";
-import { CircleAlert, Globe, Inbox, LogOut, Menu, Plus, Search, Settings, X } from "lucide-react";
+import { Dialog as DeleteDialog } from "@cloudflare/kumo/primitives/dialog";
+import { CircleAlert, Globe, Inbox, LogOut, Menu, Plus, Search, Settings, Trash2, X } from "lucide-react";
 import { type FormEvent, useRef, useState } from "react";
 import { Link as RouterLink, type MetaArgs, useRouteLoaderData } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -18,7 +19,7 @@ import MailboxList, { type SortOrder, type SortKey } from "~/components/MailboxL
 import type { Mailbox } from "~/types";
 import "./home.css";
 
-import { PaperPlane } from "~/components/MailVisuals";
+import { MailboxIcon, PaperPlane } from "~/components/MailVisuals";
 
 export function meta({ matches }: MetaArgs) {
 	const data = matches.find((m) => m?.id === "root")?.data as { locale?: string } | undefined;
@@ -426,49 +427,45 @@ export default function HomeRoute() {
 				</Dialog>
 			</Dialog.Root>
 
-			{/* Delete Dialog */}
-			<Dialog.Root
+			<DeleteDialog.Root
 				open={!!mailboxToDelete}
 				onOpenChange={(open) => {
 					if (!open && !isDeleting) setMailboxToDelete(null);
 				}}
 			>
-				<Dialog size="sm" className="p-6">
-					<Dialog.Title className="text-base font-semibold mb-2">
-						{t("deleteDialogTitle")}
-					</Dialog.Title>
-					<Dialog.Description className="text-kumo-subtle text-sm mb-5">
-						{t("deleteConfirmLead")}{" "}
-						<strong className="text-kumo-default">{mailboxToDelete?.email}</strong>
-						{t("deleteConfirmTail")}{" "}
-						{catchDomain ? (
-							<RouterLink className="underline" to={`/settings/domains/${catchDomain.id}`}>
-								{t("catchAllHelp")}
-							</RouterLink>
-						) : (
-							t("deleteHelp")
-						)}
-					</Dialog.Description>
-					<div className="flex justify-end gap-2">
-						<Dialog.Close
-							render={(props) => (
-								<Button {...props} variant="secondary" size="sm">
-									{t("common:cancel")}
-								</Button>
+				<DeleteDialog.Portal>
+					<DeleteDialog.Backdrop className="desk-delete-backdrop" />
+					<DeleteDialog.Popup className="desk-delete">
+						{mailboxToDelete && <MailboxIcon email={mailboxToDelete.email} />}
+						<DeleteDialog.Title>
+							{t(catchDomain ? "catchAllInUse" : "deleteQuestion")}
+						</DeleteDialog.Title>
+						<DeleteDialog.Description>
+							<bdi dir="ltr">{mailboxToDelete?.email}</bdi>
+							{t(catchDomain ? "catchAllHelp" : "deleteHelp")}
+						</DeleteDialog.Description>
+						<div className="desk-delete-actions">
+							<DeleteDialog.Close disabled={isDeleting}>{t("common:cancel")}</DeleteDialog.Close>
+							{catchDomain ? (
+								<RouterLink to={`/settings/domains/${catchDomain.id}`}>
+									{t("domainSettings")}
+								</RouterLink>
+							) : (
+								<button
+									type="button"
+									className="desk-delete-confirm"
+									disabled={!canDelete || isDeleting}
+									aria-busy={isDeleting}
+									onClick={handleDelete}
+								>
+									{isDeleting ? <Loader size="sm" /> : <Trash2 size={16} aria-hidden="true" />}
+									{t("deleteDialogTitle")}
+								</button>
 							)}
-						/>
-						<Button
-							variant="destructive"
-							size="sm"
-							disabled={!!catchDomain || !canDelete}
-							loading={isDeleting}
-							onClick={handleDelete}
-						>
-							{t("common:delete")}
-						</Button>
-					</div>
-				</Dialog>
-			</Dialog.Root>
+						</div>
+					</DeleteDialog.Popup>
+				</DeleteDialog.Portal>
+			</DeleteDialog.Root>
 		</>
 	);
 }
